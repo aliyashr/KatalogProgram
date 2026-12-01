@@ -122,7 +122,7 @@ describe('ProgramDetailPage', () => {
 
   it('kembali ke kategori asal', () => {
     renderAt('/program/bima-fundamental');
-    expect(screen.getByRole('link', { name: '← Kembali ke Riset Hulu' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Kembali ke Riset Hulu' })).toHaveAttribute(
       'href',
       '/kategori/riset-hulu',
     );

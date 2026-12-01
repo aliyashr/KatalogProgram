@@ -97,7 +97,7 @@ describe('CategoryPage', () => {
     renderAt('/kategori/riset-hulu');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Riset Hulu' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← kembali' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Kembali ke beranda' })).toHaveAttribute('href', '/');
     expect(
       screen.getByRole('heading', {
         name: 'Pemetaan Eligibilitas Tingkat Kesiapterapan Teknologi (TKT)',

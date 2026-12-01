@@ -28,6 +28,11 @@ export default {
           'soon-soft': '#FEF9E7',
           'closed-soft': '#FEE2E2',
         },
+        // Galat form/aksi admin (terpisah dari status pendaftaran). Kontras #B91C1C di putih ≈ 6.5:1.
+        danger: {
+          DEFAULT: '#B91C1C',
+          soft: '#FEF2F2',
+        },
         // Sel TKT tidak aktif, diberi rona per kelompok.
         tkt: {
           fundamental: '#E6ECF5',
@@ -41,6 +46,10 @@ export default {
       backgroundImage: {
         // Gradien footer sesuai mockup: navy sangat gelap (kiri) → navy-500 (kanan).
         'footer-gradient': 'linear-gradient(100deg, #111B2B 0%, #1F3350 45%, #3D5A85 100%)',
+      },
+      boxShadow: {
+        // Bayangan tipis bernada navy untuk kartu admin di atas latar putih.
+        card: '0 1px 3px rgba(11, 31, 58, 0.08), 0 1px 2px rgba(11, 31, 58, 0.04)',
       },
       maxWidth: {
         page: '1920px',

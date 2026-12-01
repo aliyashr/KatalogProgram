@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import logoRisbang from '../../assets/logos/logo-risbang.webp';
 import { InstagramIcon } from './InstagramIcon';
 
@@ -16,6 +17,12 @@ export function SiteFooter() {
             <br />
             Hak Cipta Dilindungi.
           </p>
+          <Link
+            to="/admin/login"
+            className="self-start rounded text-xs text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:ring-white focus-visible:ring-offset-0 lg:text-sm"
+          >
+            Masuk admin
+          </Link>
         </div>
 
         <div className="flex flex-col gap-3 md:items-end md:text-right">

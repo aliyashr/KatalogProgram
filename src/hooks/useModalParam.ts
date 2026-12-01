@@ -63,7 +63,7 @@ export function useModalParam() {
     );
   };
 
-  /** Tutup modal teratas saja (mis. "← Kembali ke daftar"). */
+  /** Tutup modal teratas saja (mis. tombol "Kembali" ke daftar). */
   const back = () => {
     if (modalDepth > 0) {
       navigate(-1);

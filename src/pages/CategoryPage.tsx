@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { BackLink } from '../components/ui/BackLink';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -21,12 +22,7 @@ export function CategoryPage() {
   return (
     <div className={container}>
       <div className="flex h-10 items-center">
-        <Link
-          to="/"
-          className="-ml-2 rounded-lg px-2 py-1 text-sm font-medium text-navy-500 transition-colors hover:bg-neutral-100 hover:text-navy-900"
-        >
-          ← kembali
-        </Link>
+        <BackLink to="/" context="ke beranda" />
       </div>
 
       {category.isError ? (

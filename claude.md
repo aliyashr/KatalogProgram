@@ -29,7 +29,7 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - putih #FFFFFF; abu netral: #F4F5F7 (latar hover/pita), #E5E7EB (border), #D9D9D9, #6B7280 (teks sekunder)
 - Status (semantik, dipakai hanya untuk status pendaftaran). Dua varian:
   - Solid (pita/latar penuh, teks putih): Dibuka #166534, Akan Dibuka #8A6A00, Ditutup #7F1D1D
-  - Soft (chip kecil, teks = warna solid, + titik warna): latar Dibuka #DCFCE7,
+  - Soft (chip kecil, teks = warna solid, tanpa titik): latar Dibuka #DCFCE7,
     Akan Dibuka #FEF9E7, Ditutup #FEE2E2 (token `status.*-soft`; komponen `StatusBadge variant="soft"`)
 - Sel TKT (token `tkt.*`, komponen `TktScale`): aktif navy-900 + angka putih; tidak aktif diberi
   rona per kelompok — Fundamental (1–3) #E6ECF5, Terapan (4–6) #FEF6DC (angka #8A6A00),
@@ -44,7 +44,10 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Warna hanya untuk makna (status, rentang TKT, urgensi), bukan hiasan. Tanpa gradien,
   glow, glassmorphism, emoji, atau tumpukan shadow + border + chip. (Pengecualian: backdrop
   blur di belakang modal, sesuai mockup Frame 3.)
-- Tanpa ikon panah di tombol/baris yang bisa diklik (kecuali tautan "← kembali").
+- Tanpa ikon panah di tombol/baris yang bisa diklik. Tombol kembali selalu memakai
+  `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`).
+- Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
+  sendiri: Program, Lihat situs, email akun, Keluar.
 - Animasi minimal (cukup `transition-colors`); pilih list/tabel bila lebih jelas daripada grid kartu.
 - Pakai ulang komponen di `components/ui` (Button, Modal, StatusBadge, Skeleton, EmptyState)
   sebelum membuat gaya baru.
@@ -52,9 +55,12 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 ## Aturan domain
 - 4 kategori tetap: riset-hulu, riset-hilir, pengabdian, talenta-riset.
 - TKT 1–9 dikelompokkan: Riset Fundamental (1–3), Riset Terapan (4–6), Pengembangan Produk (7–9).
-- Program boleh tanpa TKT (tkt_start & tkt_end NULL) → tampil sebagai "Lintas TKT".
+- Setiap program wajib punya rentang TKT; form admin tidak menyediakan opsi "Lintas TKT".
+  Data lama yang TKT-nya masih NULL tetap tampil "Lintas TKT" di halaman publik sampai dilengkapi.
 - Status pendaftaran DIHITUNG dari tanggal, tidak disimpan manual (lihat `src/lib/status.ts`).
   Perbandingan tanggal memakai zona Asia/Jakarta.
+- Slug program tidak diisi admin: dibuat otomatis dari judul saat program dibuat (`-2`, `-3`, …
+  bila sudah dipakai) dan tidak berubah saat judul diedit, agar tautan lama tetap berlaku.
 - Istilah status konsisten di seluruh UI: "Dibuka", "Akan Dibuka", "Ditutup".
 - Tombol "Buat Pengajuan" membuka `apply_url` eksternal di tab baru; hanya aktif saat status Dibuka.
 - Semua copy UI berbahasa Indonesia.
@@ -90,7 +96,7 @@ src/
                 ProgramTimeline, ApplyCard, ProgramInfoCard, api.ts
     tkt/        TktMap, TktHeader, ProgramRow, TktCells, TktScale
     auth/       RequireAdmin
-    admin/      ProgramTable, ProgramForm, ListField, TimelineField, GuideUpload
+    admin/      ProgramCardList, ProgramForm, ListField, TimelineField, GuideUpload
   lib/        supabase.ts, status.ts, tkt.ts, date.ts
   hooks/      useModalParam.ts
   pages/      HomePage, CategoryPage, ProgramDetailPage, NotFound, admin/*

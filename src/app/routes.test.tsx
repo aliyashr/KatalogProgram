@@ -9,6 +9,14 @@ vi.mock('../features/programs/api', () => {
   return { useProgram: () => pending, useCategories: () => pending };
 });
 
+// Tanpa sesi login.
+vi.mock('../features/auth/api', () => ({
+  useSession: () => ({ session: null, loading: false }),
+  useIsAdmin: () => ({ data: undefined, isError: false }),
+  useSignOut: () => vi.fn(),
+  signIn: vi.fn(),
+}));
+
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, {
     initialEntries: [path],
@@ -35,4 +43,12 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { name: 'Masuk Admin' })).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
   });
+
+  it.each(['/admin', '/admin/program/baru', '/admin/program/abc'])(
+    '%s tanpa sesi → halaman login',
+    (path) => {
+      renderAt(path);
+      expect(screen.getByRole('heading', { name: 'Masuk Admin' })).toBeInTheDocument();
+    },
+  );
 });

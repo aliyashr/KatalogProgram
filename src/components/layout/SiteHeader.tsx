@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logoKemdiktisaintek from '../../assets/logos/logo-kemdiktisaintek.avif';
-import logoRisbang from '../../assets/logos/logo-risbang.webp';
-import { BerdampakLogo } from './BerdampakLogo';
 import { NAV_ITEMS, type NavItem } from './navLinks';
+import { SiteLogos } from './SiteLogos';
 
 function NavEntry({ item, className }: { item: NavItem; className: string }) {
   const cls = `${className} ${item.active ? 'font-bold' : 'font-normal'}`;
@@ -51,23 +49,7 @@ export function SiteHeader() {
   return (
     <header className="relative z-40 bg-white">
       <div className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12 lg:py-10 2xl:px-[70px]">
-        <Link
-          to="/"
-          aria-label="Beranda Katalog Program"
-          className="flex min-w-0 items-center gap-3 sm:gap-6 lg:gap-9"
-        >
-          <img
-            src={logoKemdiktisaintek}
-            alt="Kemdiktisaintek"
-            className="h-6 w-auto min-w-0 shrink object-contain sm:h-8 lg:h-9 2xl:h-10"
-          />
-          <BerdampakLogo className="h-6 sm:h-8 lg:h-9 2xl:h-10" />
-          <img
-            src={logoRisbang}
-            alt="Ditjen Risbang"
-            className="h-6 w-auto min-w-0 shrink object-contain sm:h-8 lg:h-9 2xl:h-10"
-          />
-        </Link>
+        <SiteLogos to="/" label="Beranda Katalog Program" />
 
         <nav aria-label="Navigasi utama" className="hidden lg:block">
           <ul className="flex items-center gap-6 xl:gap-8">

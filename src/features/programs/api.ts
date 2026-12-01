@@ -2,19 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { todayInJakarta, type IsoDate } from '../../lib/date';
 import { getProgramStatus } from '../../lib/status';
 import { supabase, type Category, type Program } from '../../lib/supabase';
+import { categoryKeys, programKeys } from './queryKeys';
 
-export const categoryKeys = {
-  all: ['categories'] as const,
-  detail: (slug: string) => ['categories', slug] as const,
-};
-
-export const programKeys = {
-  all: ['programs'] as const,
-  byCategory: (slug: string) => ['programs', 'category', slug] as const,
-  detail: (slug: string) => ['programs', 'detail', slug] as const,
-  open: ['programs', 'open'] as const,
-  published: ['programs', 'published'] as const,
-};
+export { categoryKeys, programKeys };
 
 export type OpenProgramGroup = { category: Category; programs: Program[] };
 

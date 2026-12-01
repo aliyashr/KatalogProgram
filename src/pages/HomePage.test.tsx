@@ -106,7 +106,7 @@ describe('HomePage', () => {
       '/program/program-a',
     );
 
-    await user.click(within(detail).getByRole('button', { name: '← Kembali ke daftar' }));
+    await user.click(within(detail).getByRole('button', { name: 'Kembali ke daftar' }));
     expect(screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?daftar=dibuka');
 
@@ -131,7 +131,7 @@ describe('HomePage', () => {
     const router = renderAt('/?program=program-a');
     const detail = screen.getByRole('dialog', { name: 'Program A' });
     expect(
-      within(detail).queryByRole('button', { name: '← Kembali ke daftar' }),
+      within(detail).queryByRole('button', { name: 'Kembali ke daftar' }),
     ).not.toBeInTheDocument();
 
     await user.click(within(detail).getByRole('button', { name: 'Tutup' }));

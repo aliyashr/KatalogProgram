@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
+import { BackLink } from '../../components/ui/BackLink';
 import { Button } from '../../components/ui/Button';
 import { buttonClass } from '../../components/ui/buttonStyles';
 import { CloseButton } from '../../components/ui/CloseButton';
@@ -8,16 +9,25 @@ import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
+import type { Program } from '../../lib/supabase';
 import { getStageLabel, getTktLabel } from '../../lib/tkt';
 import { TktScale } from '../tkt/TktScale';
 import { useProgram } from './api';
 
-interface ProgramModalProps {
-  slug: string;
+type ProgramModalProps = {
   onClose: () => void;
-  /** Bila ada, tampilkan "← Kembali ke daftar". */
+  /** Bila ada, tampilkan tombol "Kembali" ke daftar. */
   onBack?: () => void;
-}
+} & (
+  | { slug: string; program?: never; onDetail?: never }
+  | {
+      /** Pratinjau admin: tampilkan data ini tanpa mengambil dari server. */
+      program: Program;
+      /** Pengganti tautan "Detail" agar pratinjau tidak meninggalkan halaman form. */
+      onDetail: () => void;
+      slug?: never;
+    }
+);
 
 function LoadingBody() {
   return (
@@ -32,10 +42,20 @@ function LoadingBody() {
 }
 
 /** Popup ringkas program (Group 21): judul, deskripsi, TKT, tujuan, Tutup/Detail. */
-export function ProgramModal({ slug, onClose, onBack }: ProgramModalProps) {
+export function ProgramModal({
+  slug,
+  program: given,
+  onClose,
+  onBack,
+  onDetail,
+}: ProgramModalProps) {
   const titleId = useId();
   const descId = useId();
-  const { data: program, isPending, isError, refetch, isRefetching } = useProgram(slug);
+  const query = useProgram(given ? undefined : slug);
+  const program = given ?? query.data;
+  const isPending = !given && query.isPending;
+  const isError = !given && query.isError;
+  const { refetch, isRefetching } = query;
 
   return (
     <Modal
@@ -45,17 +65,7 @@ export function ProgramModal({ slug, onClose, onBack }: ProgramModalProps) {
       className="max-w-2xl p-5 sm:p-7"
     >
       <div className="mb-3 flex items-center justify-between gap-4">
-        {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="-ml-2 rounded-lg px-2 py-1 text-sm font-medium text-navy-500 hover:bg-neutral-100 hover:text-navy-900"
-          >
-            ← Kembali ke daftar
-          </button>
-        ) : (
-          <span />
-        )}
+        {onBack ? <BackLink onClick={onBack} context="ke daftar" /> : <span />}
         <CloseButton onClick={onClose} className="-mr-2 shrink-0" />
       </div>
 
@@ -132,7 +142,12 @@ export function ProgramModal({ slug, onClose, onBack }: ProgramModalProps) {
         <Button variant="secondary" onClick={onClose}>
           Tutup
         </Button>
-        {program && (
+        {program && onDetail && (
+          <Button onClick={onDetail} className="sm:min-w-40">
+            Detail
+          </Button>
+        )}
+        {program && !onDetail && (
           <Link to={`/program/${program.slug}`} className={buttonClass('primary', 'sm:min-w-40')}>
             Detail
           </Link>
