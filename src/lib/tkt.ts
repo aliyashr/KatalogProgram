@@ -12,8 +12,6 @@ export type TktGroup = (typeof TKT_GROUPS)[number];
 
 export type TktInput = Pick<Program, 'tkt_start' | 'tkt_end'>;
 
-export const LINTAS_TKT = 'Lintas TKT';
-
 export function hasTkt(p: TktInput): p is { tkt_start: number; tkt_end: number } {
   return p.tkt_start !== null && p.tkt_end !== null;
 }
@@ -28,9 +26,9 @@ export function isInRange(n: number, p: TktInput): boolean {
   return hasTkt(p) && n >= p.tkt_start && n <= p.tkt_end;
 }
 
-/** "TKT 3–6", "TKT 4", atau "Lintas TKT". */
+/** "TKT 3–6" atau "TKT 4". String kosong bila TKT belum diisi (hanya mungkin pada data lama). */
 export function getTktLabel(p: TktInput): string {
-  if (!hasTkt(p)) return LINTAS_TKT;
+  if (!hasTkt(p)) return '';
   return p.tkt_start === p.tkt_end ? `TKT ${p.tkt_start}` : `TKT ${p.tkt_start}–${p.tkt_end}`;
 }
 
@@ -40,11 +38,11 @@ export function getTktGroups(p: TktInput): TktGroup[] {
   return TKT_GROUPS.filter((g) => g.start <= p.tkt_end && g.end >= p.tkt_start);
 }
 
-/** "Riset Terapan", "Riset Fundamental → Riset Terapan", atau "Lintas TKT". */
+/** "Riset Terapan" atau "Riset Fundamental → Riset Terapan". String kosong bila TKT belum diisi. */
 export function getStageLabel(p: TktInput): string {
   const groups = getTktGroups(p);
   const first = groups[0];
   const last = groups[groups.length - 1];
-  if (!first || !last) return LINTAS_TKT;
+  if (!first || !last) return '';
   return first === last ? first.label : `${first.label} → ${last.label}`;
 }

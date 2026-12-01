@@ -62,7 +62,7 @@ export function ProgramModal({
       onClose={onClose}
       labelledBy={titleId}
       describedBy={program?.summary ? descId : undefined}
-      className="max-w-2xl p-5 sm:p-7"
+      className="max-w-2xl p-5 sm:p-7 lg:w-2/3 lg:max-w-none lg:p-10"
     >
       <div className="mb-3 flex items-center justify-between gap-4">
         {onBack ? <BackLink onClick={onBack} context="ke daftar" /> : <span />}
@@ -104,7 +104,10 @@ export function ProgramModal({
         </>
       ) : (
         <>
-          <h2 id={titleId} className="text-xl font-bold leading-tight text-navy-900 sm:text-2xl">
+          <h2
+            id={titleId}
+            className="text-xl font-bold leading-tight text-navy-900 sm:text-2xl lg:text-3xl"
+          >
             {program.title}
           </h2>
           <StatusBadge
@@ -114,21 +117,26 @@ export function ProgramModal({
             className="mt-2"
           />
           {program.summary && (
-            <p id={descId} className="mt-3 text-sm leading-relaxed text-neutral-500 sm:text-base">
+            <p
+              id={descId}
+              className="mt-3 text-sm leading-relaxed text-neutral-500 sm:text-base lg:text-lg"
+            >
               {program.summary}
             </p>
           )}
 
           <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <p className="text-sm font-bold text-navy-900">{getTktLabel(program)}</p>
-            <p className="text-xs text-neutral-500 sm:text-sm">{getStageLabel(program)}</p>
+            <p className="text-sm font-bold text-navy-900 lg:text-base">{getTktLabel(program)}</p>
+            <p className="text-xs text-neutral-500 sm:text-sm lg:text-base">
+              {getStageLabel(program)}
+            </p>
           </div>
-          <TktScale program={program} size="sm" className="mt-2" />
+          <TktScale program={program} size="md" className="mt-2" />
 
           {program.goals.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-sm font-bold text-navy-900">Tujuan</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700 marker:text-navy-500">
+              <h3 className="text-sm font-bold text-navy-900 lg:text-base">Tujuan</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700 marker:text-navy-500 lg:text-base">
                 {program.goals.map((goal) => (
                   <li key={goal}>{goal}</li>
                 ))}
@@ -138,7 +146,7 @@ export function ProgramModal({
         </>
       )}
 
-      <div className="-mx-5 mt-6 flex flex-col-reverse gap-3 border-t border-neutral-200 px-5 pt-4 sm:-mx-7 sm:flex-row sm:justify-end sm:px-7">
+      <div className="-mx-5 mt-6 flex flex-col-reverse gap-3 border-t border-neutral-200 px-5 pt-4 sm:-mx-7 sm:flex-row sm:justify-end sm:px-7 lg:-mx-10 lg:mt-8 lg:px-10 lg:pt-6">
         <Button variant="secondary" onClick={onClose}>
           Tutup
         </Button>

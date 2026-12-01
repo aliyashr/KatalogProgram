@@ -43,7 +43,10 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   supaya terlihat lengkap, dan jangan ulang informasi yang sama di beberapa tempat.
 - Warna hanya untuk makna (status, rentang TKT, urgensi), bukan hiasan. Tanpa gradien,
   glow, glassmorphism, emoji, atau tumpukan shadow + border + chip. (Pengecualian: backdrop
-  blur di belakang modal, sesuai mockup Frame 3.)
+  blur di belakang modal, sesuai mockup Frame 3; dan motif latar halus di semua
+  halaman (`body::before` di `index.css`: gumpalan kuning lembut yang buram di atas
+  putih hangat #FFFDF7, menempel di layar) atas permintaan pemilik produk. Layout & header jangan diberi `bg-white`
+  penuh agar motif terlihat; kartu & panel tetap putih.)
 - Tanpa ikon panah di tombol/baris yang bisa diklik. Tombol kembali selalu memakai
   `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`).
 - Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
@@ -55,8 +58,9 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 ## Aturan domain
 - 4 kategori tetap: riset-hulu, riset-hilir, pengabdian, talenta-riset.
 - TKT 1–9 dikelompokkan: Riset Fundamental (1–3), Riset Terapan (4–6), Pengembangan Produk (7–9).
-- Setiap program wajib punya rentang TKT; form admin tidak menyediakan opsi "Lintas TKT".
-  Data lama yang TKT-nya masih NULL tetap tampil "Lintas TKT" di halaman publik sampai dilengkapi.
+- Setiap program wajib punya rentang TKT. Tidak ada konsep/tampilan "Lintas TKT" di mana pun.
+  Data lama yang TKT-nya masih NULL disembunyikan dari halaman publik (query publik memfilter
+  `tkt_start is not null`) dan ditandai "TKT belum diisi" di admin sampai dilengkapi.
 - Status pendaftaran DIHITUNG dari tanggal, tidak disimpan manual (lihat `src/lib/status.ts`).
   Perbandingan tanggal memakai zona Asia/Jakarta.
 - Slug program tidak diisi admin: dibuat otomatis dari judul saat program dibuat (`-2`, `-3`, …

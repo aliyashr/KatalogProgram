@@ -52,8 +52,8 @@ const programs: Program[] = [
     title: 'Riset Berkelanjutan',
     open_date: '2099-01-15',
     close_date: '2099-03-01',
-    tkt_start: null,
-    tkt_end: null,
+    tkt_start: 7,
+    tkt_end: 9,
   },
   {
     ...base,
@@ -112,7 +112,7 @@ describe('CategoryPage', () => {
       /Penelitian Reguler BIMA.*Dibuka s\.d\. 31 Desember 2099.*TKT 1–4/,
     );
     expect(rows[1]).toHaveAccessibleName(
-      /Riset Berkelanjutan.*Akan dibuka 15 Januari 2099.*Lintas TKT/,
+      /Riset Berkelanjutan.*Akan dibuka 15 Januari 2099.*TKT 7–9/,
     );
     expect(rows[2]).toHaveAccessibleName(/PUI-PT.*Ditutup/);
   });

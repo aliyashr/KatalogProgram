@@ -46,7 +46,7 @@ export function ProgramRow({ program, onSelect }: ProgramRowProps) {
         <TktCells program={program} />
       </span>
 
-      {/* Mobile: label TKT + skala bernomor di bawah kartu (tanpa TKT: cukup bar "Lintas TKT"). */}
+      {/* Mobile: label TKT + skala bernomor di bawah kartu . */}
       <span aria-hidden="true" className="mt-3 block px-1 md:hidden">
         {hasTkt(program) && (
           <span className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">

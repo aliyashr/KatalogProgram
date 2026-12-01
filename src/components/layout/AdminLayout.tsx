@@ -25,8 +25,8 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <header className="border-b border-neutral-200 bg-white">
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-neutral-200">
         <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-8 lg:px-12 lg:py-6 2xl:px-[70px]">
           <SiteLogos to="/admin" label="Beranda admin" />
 

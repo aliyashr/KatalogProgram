@@ -70,7 +70,7 @@ export function LoginPage() {
   const alert = submitError ?? (notice === 'not-admin' ? NOT_ADMIN_MESSAGE : null);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-4 py-12">
+    <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <Link to="/" aria-label="Kembali ke katalog program" className="mx-auto block w-fit">
           <img src={logoRisbang} alt="Ditjen Risbang" className="h-10 w-auto" />

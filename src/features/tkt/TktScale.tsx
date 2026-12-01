@@ -4,7 +4,6 @@ import {
   getTktLabel,
   hasTkt,
   isInRange,
-  LINTAS_TKT,
   TKT_GROUPS,
   TKT_LEVELS,
   type TktInput,
@@ -24,14 +23,7 @@ interface TktScaleProps {
 }
 
 function TktMiniBar({ program, className = '' }: Omit<TktScaleProps, 'size'>) {
-  if (!hasTkt(program)) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`block h-1.5 border-t-2 border-dashed border-navy-500/60 ${className}`}
-      />
-    );
-  }
+  if (!hasTkt(program)) return null;
   return (
     <span aria-hidden="true" className={`grid grid-cols-9 gap-0.5 ${className}`}>
       {LEVELS.map((n) => (
@@ -67,15 +59,7 @@ function GroupLabels({ program }: { program: TktInput }) {
 }
 
 function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>) {
-  if (!hasTkt(program)) {
-    return (
-      <span
-        className={`flex min-h-12 items-center justify-center rounded-lg border border-dashed border-navy-500 bg-tkt-fundamental px-4 py-2 text-center text-sm font-medium text-navy-700 sm:min-h-14 sm:text-base ${className}`}
-      >
-        Tidak dibatasi tingkat TKT — terbuka untuk TKT 1 sampai 9
-      </span>
-    );
-  }
+  if (!hasTkt(program)) return null;
 
   return (
     <span className={`block ${className}`}>
@@ -109,15 +93,7 @@ export function TktScale({ program, size = 'sm', className = '' }: TktScaleProps
   if (size === 'lg') return <TktScaleLarge program={program} className={className} />;
   const height = size === 'sm' ? 'h-7 text-xs' : 'h-10 text-sm';
 
-  if (!hasTkt(program)) {
-    return (
-      <span
-        className={`flex ${height} items-center justify-center rounded-md border border-dashed border-navy-500 bg-tkt-fundamental font-medium text-navy-700 ${className}`}
-      >
-        {LINTAS_TKT}
-      </span>
-    );
-  }
+  if (!hasTkt(program)) return null;
 
   return (
     <span

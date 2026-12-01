@@ -47,7 +47,7 @@ export function SiteHeader() {
   }, [open, close]);
 
   return (
-    <header className="relative z-40 bg-white">
+    <header className="relative z-40">
       <div className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12 lg:py-10 2xl:px-[70px]">
         <SiteLogos to="/" label="Beranda Katalog Program" />
 

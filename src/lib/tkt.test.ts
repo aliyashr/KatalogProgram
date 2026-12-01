@@ -44,8 +44,8 @@ describe('getTktLabel', () => {
     expect(getTktLabel(range(4, 4))).toBe('TKT 4');
   });
 
-  it('tanpa TKT → Lintas TKT', () => {
-    expect(getTktLabel(range(null, null))).toBe('Lintas TKT');
+  it('TKT belum diisi (data lama) → string kosong, tidak pernah "Lintas TKT"', () => {
+    expect(getTktLabel(range(null, null))).toBe('');
   });
 });
 
@@ -64,7 +64,7 @@ describe('getStageLabel', () => {
     expect(getStageLabel(range(1, 9))).toBe('Riset Fundamental → Pengembangan Produk');
   });
 
-  it('tanpa TKT → Lintas TKT', () => {
-    expect(getStageLabel(range(null, null))).toBe('Lintas TKT');
+  it('TKT belum diisi (data lama) → string kosong', () => {
+    expect(getStageLabel(range(null, null))).toBe('');
   });
 });

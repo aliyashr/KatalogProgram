@@ -90,7 +90,7 @@ function PrimaryAction({ program, today }: { program: ApplyCardProgram; today: I
   );
 }
 
-/** Kartu aksi navy: periode pendaftaran, tombol pengajuan sesuai status, dan unduh panduan. */
+/** Kartu aksi navy: periode pendaftaran, tombol pengajuan sesuai status, lalu tombol unduh panduan (nonaktif bila belum ada). */
 export function ApplyCard({ program, today = todayInJakarta(), className = '' }: ApplyCardProps) {
   return (
     <section
@@ -106,7 +106,7 @@ export function ApplyCard({ program, today = todayInJakarta(), className = '' }:
 
       <div className="mt-6 flex flex-col gap-3">
         <PrimaryAction program={program} today={today} />
-        {program.guide_url && (
+        {program.guide_url ? (
           <a
             href={program.guide_url}
             target="_blank"
@@ -116,6 +116,8 @@ export function ApplyCard({ program, today = todayInJakarta(), className = '' }:
             Unduh Panduan
             <span className="sr-only"> (membuka tab baru)</span>
           </a>
+        ) : (
+          <DisabledAction>Panduan belum tersedia</DisabledAction>
         )}
       </div>
     </section>

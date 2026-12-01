@@ -20,7 +20,10 @@ describe('ApplyCard', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link).toHaveClass('bg-gold', 'text-navy-900');
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // Satu-satunya tombol nonaktif adalah panduan (guide_url kosong), bukan aksi pengajuan.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Panduan belum tersedia',
+    ]);
     expect(screen.getByTestId('apply-period')).toHaveTextContent(
       '15 November 2026 – 31 Desember 2026',
     );
@@ -72,9 +75,10 @@ describe('ApplyCard', () => {
     expect(screen.getByRole('button', { name: 'Tautan pengajuan belum tersedia' })).toBeDisabled();
   });
 
-  it('"Unduh Panduan" hanya tampil bila guide_url ada', () => {
+  it('"Unduh Panduan" aktif bila guide_url ada, nonaktif "Panduan belum tersedia" bila tidak', () => {
     const { rerender } = render(<ApplyCard program={base} today={TODAY} />);
     expect(screen.queryByRole('link', { name: /Unduh Panduan/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Panduan belum tersedia' })).toBeDisabled();
 
     rerender(
       <ApplyCard

@@ -58,8 +58,8 @@ const sparse: Program = {
   unit: null,
   duration: '  ',
   channel: null,
-  tkt_start: null,
-  tkt_end: null,
+  tkt_start: 4,
+  tkt_end: 4,
   timeline: [],
 };
 
@@ -128,10 +128,11 @@ describe('ProgramDetailPage', () => {
     );
   });
 
-  it('menyembunyikan section dan baris info yang kosong; tanpa TKT tampil "Lintas TKT"', () => {
+  it('menyembunyikan section dan baris info yang kosong', () => {
     renderAt('/program/program-minim');
 
-    expect(screen.getByText('Lintas TKT')).toBeInTheDocument();
+    expect(screen.getByText('TKT 4')).toBeInTheDocument();
+    expect(screen.queryByText(/Lintas TKT/)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Keluaran' })).toBeInTheDocument();
     for (const name of ['Tentang Program', 'Tujuan', 'Persyaratan', 'Timeline']) {
       expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();

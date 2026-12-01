@@ -14,11 +14,14 @@ async function fetchCategories(): Promise<Category[]> {
   return data;
 }
 
+// Semua query publik hanya mengambil program yang sudah punya TKT. Data lama yang TKT-nya
+// belum diisi disembunyikan sampai dilengkapi lewat admin (tidak ada tampilan "Lintas TKT").
 async function fetchPublishedPrograms(): Promise<Program[]> {
   const { data, error } = await supabase
     .from('programs')
     .select('*')
     .eq('is_published', true)
+    .not('tkt_start', 'is', null)
     .order('sort_order');
   if (error) throw error;
   return data;
@@ -69,6 +72,7 @@ export function useProgramsByCategory(slug: string | undefined) {
         .select('*, categories!inner(slug)')
         .eq('categories.slug', slug ?? '')
         .eq('is_published', true)
+        .not('tkt_start', 'is', null)
         .order('sort_order');
       if (error) throw error;
       return data.map((row) => {
@@ -90,6 +94,7 @@ export function useProgram(slug: string | undefined) {
         .select('*')
         .eq('slug', slug ?? '')
         .eq('is_published', true)
+        .not('tkt_start', 'is', null)
         .maybeSingle();
       if (error) throw error;
       return data;

@@ -8,8 +8,28 @@
   }
 
   body {
-    @apply bg-white font-sans text-black antialiased;
+    @apply font-sans text-black antialiased;
+    /* Putih hangat sebagai dasar motif. */
+    background-color: #fffdf7;
     line-height: 1.5;
+  }
+
+  /*
+   * Motif latar di semua halaman: gumpalan kuning lembut yang buram dan tersebar,
+   * menempel di layar (tidak ikut menggulir). Kartu & panel tetap putih di atasnya.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(40% 38% at 6% 10%, rgb(254 232 160 / 0.55), rgb(254 232 160 / 0) 70%),
+      radial-gradient(36% 40% at 94% 14%, rgb(254 232 160 / 0.5), rgb(254 232 160 / 0) 70%),
+      radial-gradient(34% 34% at 88% 72%, rgb(254 232 160 / 0.45), rgb(254 232 160 / 0) 70%),
+      radial-gradient(38% 34% at 8% 88%, rgb(254 232 160 / 0.5), rgb(254 232 160 / 0) 70%),
+      radial-gradient(30% 26% at 50% 48%, rgb(254 232 160 / 0.18), rgb(254 232 160 / 0) 70%);
   }
 
   :focus-visible {
