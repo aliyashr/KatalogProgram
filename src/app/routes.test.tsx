@@ -3,6 +3,12 @@ import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { routes } from './routes';
 import { ROUTER_FUTURE_FLAGS } from './routerFlags';
 
+// Tanpa data: rute program menampilkan state memuat, tidak menyentuh Supabase.
+vi.mock('../features/programs/api', () => {
+  const pending = { data: undefined, isPending: true, isError: false, refetch: vi.fn() };
+  return { useProgram: () => pending, useCategories: () => pending };
+});
+
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, {
     initialEntries: [path],
@@ -20,7 +26,7 @@ describe('routes', () => {
 
   it('merender rute program dengan layout publik', () => {
     renderAt('/program/bima-fundamental');
-    expect(screen.getByRole('heading', { name: 'Program: bima-fundamental' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Memuat program' })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
