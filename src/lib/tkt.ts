@@ -6,6 +6,8 @@ export const TKT_GROUPS = [
   { key: 'produk', label: 'Pengembangan Produk', start: 7, end: 9 },
 ] as const;
 
+export const TKT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 export type TktGroup = (typeof TKT_GROUPS)[number];
 
 export type TktInput = Pick<Program, 'tkt_start' | 'tkt_end'>;
@@ -14,6 +16,11 @@ export const LINTAS_TKT = 'Lintas TKT';
 
 export function hasTkt(p: TktInput): p is { tkt_start: number; tkt_end: number } {
   return p.tkt_start !== null && p.tkt_end !== null;
+}
+
+/** Kelompok tempat level TKT `n` berada. */
+export function getTktGroupKey(n: number): TktGroup['key'] {
+  return TKT_GROUPS.find((g) => n >= g.start && n <= g.end)?.key ?? 'fundamental';
 }
 
 /** Apakah level TKT `n` termasuk rentang program. Program tanpa TKT → false. */

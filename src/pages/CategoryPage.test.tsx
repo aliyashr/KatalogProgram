@@ -1,0 +1,142 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { routes } from '../app/routes';
+import { ROUTER_FUTURE_FLAGS } from '../app/routerFlags';
+import type { Category, Program } from '../lib/supabase';
+
+const category: Category = {
+  id: 1,
+  slug: 'riset-hulu',
+  name: 'Riset Hulu',
+  description: 'Riset fundamental dan pengetahuan dasar.',
+  sort_order: 1,
+};
+
+const base: Program = {
+  id: 'p1',
+  slug: 'penelitian-reguler',
+  title: 'Penelitian Reguler BIMA',
+  category_id: 1,
+  summary: 'Ringkasan.',
+  about: null,
+  goals: [],
+  requirements: [],
+  outputs: [],
+  org: null,
+  unit: null,
+  funding_source: null,
+  funding_detail: null,
+  duration: null,
+  channel: null,
+  tkt_start: 1,
+  tkt_end: 4,
+  open_date: '2000-01-01',
+  close_date: '2099-12-31',
+  is_always_open: false,
+  apply_url: null,
+  guide_url: null,
+  timeline: [],
+  is_published: true,
+  sort_order: 1,
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+};
+
+const programs: Program[] = [
+  base,
+  {
+    ...base,
+    id: 'p2',
+    slug: 'riset-berkelanjutan',
+    title: 'Riset Berkelanjutan',
+    open_date: '2099-01-15',
+    close_date: '2099-03-01',
+    tkt_start: null,
+    tkt_end: null,
+  },
+  {
+    ...base,
+    id: 'p3',
+    slug: 'pui-pt',
+    title: 'PUI-PT',
+    open_date: '2000-01-01',
+    close_date: '2000-02-01',
+  },
+];
+
+const ok = <T,>(data: T) => ({
+  data,
+  isPending: false,
+  isError: false,
+  isSuccess: true,
+  isRefetching: false,
+  refetch: vi.fn(),
+});
+
+vi.mock('../features/programs/api', () => ({
+  useCategory: (slug: string) => ok(slug === category.slug ? category : null),
+  useProgramsByCategory: (slug: string) => ok(slug === category.slug ? programs : []),
+  useCategories: () => ok([category]),
+  useProgramCountByCategory: () => ok({}),
+  useOpenPrograms: () => ok([]),
+  useProgram: (slug: string) => ok(programs.find((p) => p.slug === slug) ?? null),
+}));
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, {
+    initialEntries: [path],
+    future: ROUTER_FUTURE_FLAGS,
+  });
+  render(<RouterProvider router={router} future={{ v7_startTransition: true }} />);
+  return router;
+}
+
+describe('CategoryPage', () => {
+  it('menampilkan judul, header peta TKT, dan satu tombol per program dengan pita status', () => {
+    renderAt('/kategori/riset-hulu');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Riset Hulu' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← kembali' })).toHaveAttribute('href', '/');
+    expect(
+      screen.getByRole('heading', {
+        name: 'Pemetaan Eligibilitas Tingkat Kesiapterapan Teknologi (TKT)',
+      }),
+    ).toBeInTheDocument();
+
+    const rows = within(screen.getByRole('list', { name: 'Daftar program' })).getAllByRole(
+      'button',
+    );
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveAccessibleName(
+      /Penelitian Reguler BIMA.*Dibuka s\.d\. 31 Desember 2099.*TKT 1–4/,
+    );
+    expect(rows[1]).toHaveAccessibleName(
+      /Riset Berkelanjutan.*Akan dibuka 15 Januari 2099.*Lintas TKT/,
+    );
+    expect(rows[2]).toHaveAccessibleName(/PUI-PT.*Ditutup/);
+  });
+
+  it('klik baris membuka popup; Detail menuju halaman detail; Back browser menutup popup', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/kategori/riset-hulu');
+
+    await user.click(screen.getByRole('button', { name: /Penelitian Reguler BIMA/ }));
+    expect(router.state.location.search).toBe('?program=penelitian-reguler');
+    const dialog = screen.getByRole('dialog', { name: 'Penelitian Reguler BIMA' });
+    expect(within(dialog).getByRole('link', { name: 'Detail' })).toHaveAttribute(
+      'href',
+      '/program/penelitian-reguler',
+    );
+    expect(within(dialog).queryByRole('button', { name: /Kembali ke daftar/ })).toBeNull();
+
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe('');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('kategori tidak dikenal → 404', () => {
+    renderAt('/kategori/tidak-ada');
+    expect(screen.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
+  });
+});
