@@ -1,4 +1,11 @@
-import { formatDateId, todayInJakarta } from './date';
+import { formatDateId, formatDateIdShort, todayInJakarta } from './date';
+
+describe('formatDateIdShort', () => {
+  it('memakai nama bulan singkat bahasa Indonesia', () => {
+    expect(formatDateIdShort('2026-12-15')).toBe('15 Des 2026');
+    expect(formatDateIdShort('2027-01-06')).toBe('6 Jan 2027');
+  });
+});
 
 describe('todayInJakarta', () => {
   it('memakai zona Asia/Jakarta (UTC+7), bukan UTC', () => {

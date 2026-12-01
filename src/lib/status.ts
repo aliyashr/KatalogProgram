@@ -1,4 +1,4 @@
-import { formatDateId, todayInJakarta, type IsoDate } from './date';
+import { daysBetween, formatDateId, formatDateIdShort, todayInJakarta, type IsoDate } from './date';
 import type { Program } from './supabase';
 
 export type ProgramStatus = 'open' | 'soon' | 'closed';
@@ -35,4 +35,26 @@ export function getStatusLabel(p: StatusInput, today: IsoDate = todayInJakarta()
     case 'closed':
       return 'Ditutup';
   }
+}
+
+/** Label penutupan ringkas untuk daftar program yang sedang dibuka. */
+export function getClosingLabel(p: StatusInput): string {
+  if (p.is_always_open) return 'Sepanjang tahun';
+  return p.close_date
+    ? `Ditutup ${formatDateIdShort(p.close_date)}`
+    : 'Tanggal tutup belum diumumkan';
+}
+
+/** Sisa hari sampai penutupan (0 = hari terakhir). null bila sepanjang tahun / tanpa tanggal tutup. */
+export function getDaysUntilClose(
+  p: StatusInput,
+  today: IsoDate = todayInJakarta(),
+): number | null {
+  if (p.is_always_open || !p.close_date) return null;
+  return daysBetween(today, p.close_date);
+}
+
+/** "Hari terakhir", "1 hari lagi", "12 hari lagi". */
+export function formatDaysLeft(days: number): string {
+  return days <= 0 ? 'Hari terakhir' : `${days} hari lagi`;
 }

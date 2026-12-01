@@ -23,6 +23,16 @@ export default {
           open: '#166534',
           soon: '#8A6A00',
           closed: '#7F1D1D',
+          // Latar lembut untuk chip status (teks memakai warna status di atas).
+          'open-soft': '#DCFCE7',
+          'soon-soft': '#FEF9E7',
+          'closed-soft': '#FEE2E2',
+        },
+        // Sel TKT tidak aktif, diberi rona per kelompok.
+        tkt: {
+          fundamental: '#E6ECF5',
+          terapan: '#FEF6DC',
+          produk: '#EEEDF7',
         },
       },
       fontFamily: {

@@ -1,4 +1,11 @@
-import { getProgramStatus, getStatusLabel, type StatusInput } from './status';
+import {
+  formatDaysLeft,
+  getClosingLabel,
+  getDaysUntilClose,
+  getProgramStatus,
+  getStatusLabel,
+  type StatusInput,
+} from './status';
 
 const p = (over: Partial<StatusInput> = {}): StatusInput => ({
   open_date: '2026-06-01',
@@ -95,5 +102,37 @@ describe('getStatusLabel', () => {
 
   it('Ditutup', () => {
     expect(getStatusLabel(p(), '2027-01-01')).toBe('Ditutup');
+  });
+});
+
+describe('getClosingLabel', () => {
+  it('tanggal tutup ringkas', () => {
+    expect(getClosingLabel(p({ close_date: '2026-12-15' }))).toBe('Ditutup 15 Des 2026');
+  });
+
+  it('sepanjang tahun', () => {
+    expect(getClosingLabel(p({ is_always_open: true }))).toBe('Sepanjang tahun');
+  });
+
+  it('tanpa tanggal tutup', () => {
+    expect(getClosingLabel(p({ close_date: null }))).toBe('Tanggal tutup belum diumumkan');
+  });
+});
+
+describe('getDaysUntilClose & formatDaysLeft', () => {
+  it('menghitung sisa hari kalender', () => {
+    expect(getDaysUntilClose(p(), '2026-12-01')).toBe(30);
+    expect(getDaysUntilClose(p(), '2026-12-31')).toBe(0);
+  });
+
+  it('null untuk sepanjang tahun atau tanpa tanggal tutup', () => {
+    expect(getDaysUntilClose(p({ is_always_open: true }), '2026-12-01')).toBeNull();
+    expect(getDaysUntilClose(p({ close_date: null }), '2026-12-01')).toBeNull();
+  });
+
+  it('label sisa hari', () => {
+    expect(formatDaysLeft(0)).toBe('Hari terakhir');
+    expect(formatDaysLeft(1)).toBe('1 hari lagi');
+    expect(formatDaysLeft(12)).toBe('12 hari lagi');
   });
 });

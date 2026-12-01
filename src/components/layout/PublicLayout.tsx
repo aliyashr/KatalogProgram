@@ -1,6 +1,34 @@
 import { Outlet } from 'react-router-dom';
+import { OpenProgramsModal } from '../../features/programs/OpenProgramsModal';
+import { ProgramModal } from '../../features/programs/ProgramModal';
+import { useModalParam } from '../../hooks/useModalParam';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
+
+/** Modal yang dikendalikan query URL (`?daftar=dibuka`, `?program=<slug>`), berlaku di semua halaman publik. */
+function UrlModals() {
+  const modal = useModalParam();
+
+  if (modal.program) {
+    return (
+      <ProgramModal
+        key={modal.program}
+        slug={modal.program}
+        onClose={modal.closeAll}
+        onBack={modal.daftar === 'dibuka' ? modal.back : undefined}
+      />
+    );
+  }
+  if (modal.daftar === 'dibuka') {
+    return (
+      <OpenProgramsModal
+        onClose={modal.closeAll}
+        onSelect={(slug) => modal.open('program', slug)}
+      />
+    );
+  }
+  return null;
+}
 
 export function PublicLayout() {
   return (
@@ -10,6 +38,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <UrlModals />
     </div>
   );
 }

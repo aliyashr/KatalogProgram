@@ -1,0 +1,147 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { routes } from '../app/routes';
+import { ROUTER_FUTURE_FLAGS } from '../app/routerFlags';
+import type { Category, Program } from '../lib/supabase';
+
+const category: Category = {
+  id: 1,
+  slug: 'riset-hulu',
+  name: 'Riset Hulu',
+  description: 'Riset fundamental.',
+  sort_order: 1,
+};
+
+const program: Program = {
+  id: 'p1',
+  slug: 'program-a',
+  title: 'Program A',
+  category_id: 1,
+  summary: 'Ringkasan program A.',
+  about: null,
+  goals: ['Tujuan satu', 'Tujuan dua'],
+  requirements: [],
+  outputs: [],
+  org: null,
+  unit: null,
+  funding_source: null,
+  funding_detail: null,
+  duration: null,
+  channel: null,
+  tkt_start: 1,
+  tkt_end: 2,
+  open_date: '2026-01-01',
+  close_date: '2099-12-15',
+  is_always_open: false,
+  apply_url: null,
+  guide_url: null,
+  timeline: [],
+  is_published: true,
+  sort_order: 0,
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+};
+
+const ok = <T,>(data: T) => ({
+  data,
+  isPending: false,
+  isError: false,
+  isRefetching: false,
+  refetch: vi.fn(),
+});
+
+const mockOpen = vi.fn(() => ok([{ category, programs: [program] }]));
+
+vi.mock('../features/programs/api', () => ({
+  useCategories: () => ok([category]),
+  useProgramCountByCategory: () => ok({ 1: 4 }),
+  useOpenPrograms: () => mockOpen(),
+  useProgram: (slug: string) => ok(slug === program.slug ? program : null),
+}));
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, {
+    initialEntries: [path],
+    future: ROUTER_FUTURE_FLAGS,
+  });
+  render(<RouterProvider router={router} future={{ v7_startTransition: true }} />);
+  return router;
+}
+
+describe('HomePage', () => {
+  beforeEach(() => mockOpen.mockImplementation(() => ok([{ category, programs: [program] }])));
+
+  it('menampilkan judul, kartu kategori, dan tombol pendaftaran dengan jumlah program', () => {
+    renderAt('/');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'PROGRAM PENDANAANRISET DAN PENGEMBANGAN',
+    );
+    const card = screen.getByRole('link', { name: /Riset Hulu/ });
+    expect(card).toHaveAttribute('href', '/kategori/riset-hulu');
+    expect(card).toHaveTextContent('4 program');
+    expect(screen.getByRole('button', { name: /Pendaftaran sedang dibuka/ })).toHaveTextContent(
+      '1 program',
+    );
+  });
+
+  it('alur beranda → daftar → program → kembali → tutup, tersimpan di URL', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+
+    await user.click(screen.getByRole('button', { name: /Pendaftaran sedang dibuka/ }));
+    const list = screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' });
+    expect(router.state.location.search).toBe('?daftar=dibuka');
+    expect(within(list).getByRole('heading', { name: 'Riset Hulu' })).toBeInTheDocument();
+    const row = within(list).getByRole('button', { name: /Program A/ });
+    expect(row).toHaveTextContent('TKT 1–2');
+    expect(row).toHaveTextContent('Ditutup 15 Des 2099');
+
+    await user.click(row);
+    const detail = screen.getByRole('dialog', { name: 'Program A' });
+    expect(router.state.location.search).toBe('?daftar=dibuka&program=program-a');
+    expect(within(detail).getByText('Tujuan satu')).toBeInTheDocument();
+    expect(within(detail).getByRole('link', { name: 'Detail' })).toHaveAttribute(
+      'href',
+      '/program/program-a',
+    );
+
+    await user.click(within(detail).getByRole('button', { name: '← Kembali ke daftar' }));
+    expect(screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?daftar=dibuka');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('tombol Back browser menutup modal', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await user.click(screen.getByRole('button', { name: /Pendaftaran sedang dibuka/ }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await act(() => router.navigate(-1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('link langsung ke program (tanpa riwayat) bisa ditutup', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/?program=program-a');
+    const detail = screen.getByRole('dialog', { name: 'Program A' });
+    expect(
+      within(detail).queryByRole('button', { name: '← Kembali ke daftar' }),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(detail).getByRole('button', { name: 'Tutup' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('empty state bila tidak ada program dibuka', async () => {
+    mockOpen.mockImplementation(() => ok([]));
+    renderAt('/?daftar=dibuka');
+    expect(screen.getByText('Belum ada pendaftaran yang dibuka')).toBeInTheDocument();
+  });
+});

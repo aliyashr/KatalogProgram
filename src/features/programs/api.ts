@@ -13,6 +13,7 @@ export const programKeys = {
   byCategory: (slug: string) => ['programs', 'category', slug] as const,
   detail: (slug: string) => ['programs', 'detail', slug] as const,
   open: ['programs', 'open'] as const,
+  published: ['programs', 'published'] as const,
 };
 
 export type OpenProgramGroup = { category: Category; programs: Program[] };
@@ -50,6 +51,21 @@ export function useCategory(slug: string | undefined) {
       if (error) throw error;
       return data;
     },
+  });
+}
+
+/** Jumlah program terbit per `category_id`. */
+export function countByCategory(programs: Pick<Program, 'category_id'>[]): Record<number, number> {
+  const counts: Record<number, number> = {};
+  for (const p of programs) counts[p.category_id] = (counts[p.category_id] ?? 0) + 1;
+  return counts;
+}
+
+export function useProgramCountByCategory() {
+  return useQuery({
+    queryKey: programKeys.published,
+    queryFn: fetchPublishedPrograms,
+    select: countByCategory,
   });
 }
 
