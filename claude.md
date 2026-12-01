@@ -18,18 +18,36 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Mockup di `docs/mockups/*.png` adalah layout final. JANGAN mengubah layout, urutan, atau
   struktur visualnya. Boleh menambahkan state yang tidak ada di mockup (loading, empty,
   error, hover, focus, mobile) dengan gaya yang konsisten.
+- Warna di mockup masih low-fi (abu/kuning wireframe) — ikuti layout-nya, BUKAN warnanya.
+  Kartu & panel: putih dengan border `#E5E7EB`, bukan abu. Warna ikuti design token di bawah.
 - Header/nav, logo, dan footer ikuti mockup; ambil aset dari `legacy/`.
 - Font utama: Google Sans (via Google Fonts, bobot 400/500/600/700). Menggantikan Poppins dari versi lama.
 
 ## Design token
 - gold: #F5B800 (aksen, CTA utama, highlight) — teks di atas gold selalu navy, bukan putih
 - navy-900: #0B1F3A, navy-800: #13294B, navy-700: #1E3A5F, navy-500: #3D5A85
-- putih #FFFFFF; abu netral: #F4F5F7, #E5E7EB, #D9D9D9 (sel TKT tidak aktif), #6B7280 (teks sekunder)
-- Status (semantik, dipakai hanya untuk status pendaftaran):
-  - Dibuka: #166534 (teks putih)
-  - Akan Dibuka: #8A6A00 (turunan gold, teks putih)
-  - Ditutup: #7F1D1D (teks putih)
-- Kontras teks minimal 4.5:1. Jangan pakai gold sebagai warna teks di atas putih.
+- putih #FFFFFF; abu netral: #F4F5F7 (latar hover/pita), #E5E7EB (border), #D9D9D9, #6B7280 (teks sekunder)
+- Status (semantik, dipakai hanya untuk status pendaftaran). Dua varian:
+  - Solid (pita/latar penuh, teks putih): Dibuka #166534, Akan Dibuka #8A6A00, Ditutup #7F1D1D
+  - Soft (chip kecil, teks = warna solid, + titik warna): latar Dibuka #DCFCE7,
+    Akan Dibuka #FEF9E7, Ditutup #FEE2E2 (token `status.*-soft`; komponen `StatusBadge variant="soft"`)
+- Sel TKT (token `tkt.*`, komponen `TktScale`): aktif navy-900 + angka putih; tidak aktif diberi
+  rona per kelompok — Fundamental (1–3) #E6ECF5, Terapan (4–6) #FEF6DC (angka #8A6A00),
+  Produk (7–9) #EEEDF7. Bar mini di baris daftar: aktif navy-900, tidak aktif #E5E7EB.
+- Radius konsisten: kartu & modal `rounded-2xl`, tombol & sel `rounded-lg`/`rounded-md`.
+- Kontras teks minimal 4.5:1. Jangan pakai gold sebagai warna teks di atas putih
+  (gold sebagai teks di atas navy-900 boleh).
+
+## Prinsip desain (hindari "AI-slop")
+- Setiap elemen harus melayani kebutuhan pengguna; jangan tambah badge/statistik/label
+  supaya terlihat lengkap, dan jangan ulang informasi yang sama di beberapa tempat.
+- Warna hanya untuk makna (status, rentang TKT, urgensi), bukan hiasan. Tanpa gradien,
+  glow, glassmorphism, emoji, atau tumpukan shadow + border + chip. (Pengecualian: backdrop
+  blur di belakang modal, sesuai mockup Frame 3.)
+- Tanpa ikon panah di tombol/baris yang bisa diklik (kecuali tautan "← kembali").
+- Animasi minimal (cukup `transition-colors`); pilih list/tabel bila lebih jelas daripada grid kartu.
+- Pakai ulang komponen di `components/ui` (Button, Modal, StatusBadge, Skeleton, EmptyState)
+  sebelum membuat gaya baru.
 
 ## Aturan domain
 - 4 kategori tetap: riset-hulu, riset-hilir, pengabdian, talenta-riset.
