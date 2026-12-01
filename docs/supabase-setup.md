@@ -20,7 +20,14 @@ File terkait:
 3. Setelah project siap, buka **Project Settings → API**, lalu catat:
    - **Project URL** → `VITE_SUPABASE_URL`
    - **anon public key** → `VITE_SUPABASE_ANON_KEY`
-4. Salin `.env.example` menjadi `.env.local` di root repo, lalu isi kedua nilai itu.
+4. Buat file `.env` di root repo (sudah di-ignore git) dengan isi:
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon public key>
+   ```
+
+   Restart `npm run dev` setelah mengubah `.env`.
 
 > **Jangan pernah** menyalin `service_role` key ke `.env`, repo, atau frontend.
 
