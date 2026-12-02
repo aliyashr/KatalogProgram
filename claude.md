@@ -35,7 +35,9 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   bawahnya), sel dalam rentang biru lembut
   `tkt.range` #E6ECF5 + lingkaran navy bercentang, di luar rentang abu #F4F5F7; panel putih
   `rounded-xl` ber-`shadow-panel`. Mobile: kartu dengan `TktScale`.
-  Tanpa nomor urut, bar mini, atau simbol tambahan. Fungsinya membandingkan TKT antarprogram.
+  Tanpa nomor urut, bar mini, atau simbol tambahan, kecuali label kecil "ENTRY" di bawah centang TKT
+  terendah dan "TARGET" di bawah centang TKT tertinggi (atas permintaan pemilik produk; keterangannya
+  di `TktHeader`; kartu mobile menulis "TKT entry x · TKT target y"). Fungsinya membandingkan TKT antarprogram.
   Hover/fokus baris: garis navy tipis, latar judul biru lembut, judul bergaris bawah, sel rentang
   `tkt.range-hover`, dan teks "Klik untuk melihat detail program" di samping chip status.
 - Popup program (mockup 04) DIHAPUS atas permintaan pemilik produk: klik program di tabel/kartu TKT

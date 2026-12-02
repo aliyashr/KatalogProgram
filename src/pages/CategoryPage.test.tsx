@@ -109,10 +109,10 @@ describe('CategoryPage', () => {
     const rows = within(screen.getByRole('list', { name: 'Daftar program' })).getAllByRole('link');
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveAccessibleName(
-      /Penelitian Reguler BIMA.*Dibuka s\.d\. 31 Desember 2099.*TKT 1–4/,
+      /Penelitian Reguler BIMA.*TKT entry 1 · TKT target 4.*Dibuka s\.d\. 31 Desember 2099/,
     );
     expect(rows[1]).toHaveAccessibleName(
-      /Riset Berkelanjutan.*Akan dibuka 15 Januari 2099.*TKT 7–9/,
+      /Riset Berkelanjutan.*TKT entry 7 · TKT target 9.*Akan dibuka 15 Januari 2099/,
     );
     expect(rows[2]).toHaveAccessibleName(/PUI-PT.*Ditutup/);
     expect(rows[0]).toHaveAttribute('href', '/program/penelitian-reguler');
@@ -132,7 +132,11 @@ describe('CategoryPage', () => {
     expect(row).not.toHaveTextContent('TKT 1–4');
     const cells = within(row).getAllByRole('cell');
     expect(cells.map((c) => c.textContent)).toEqual(
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `TKT ${n}: ${n <= 4 ? 'Ya' : 'Tidak'}`),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+        if (n === 1) return 'EntryTKT 1: Ya (TKT entry)';
+        if (n === 4) return 'TargetTKT 4: Ya (TKT target)';
+        return `TKT ${n}: ${n <= 4 ? 'Ya' : 'Tidak'}`;
+      }),
     );
   });
 

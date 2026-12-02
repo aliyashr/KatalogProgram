@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
-import { isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
+import { getTktEndpoints, isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
 import { stagger } from '../../lib/motion';
 import { TktCheck } from './TktCells';
 
@@ -96,6 +96,8 @@ export function TktTable({ programs }: TktTableProps) {
               </th>
               {TKT_LEVELS.map((n) => {
                 const inRange = isInRange(n, p);
+                const { entry, target } = getTktEndpoints(n, p);
+                const role = entry && target ? 'entry & target' : entry ? 'entry' : target ? 'target' : '';
                 return (
                   <td
                     key={n}
@@ -112,13 +114,24 @@ export function TktTable({ programs }: TktTableProps) {
                     }`}
                   >
                     {inRange && (
-                      <TktCheck
-                        className="animate-check"
-                        style={{ animationDelay: `${300 + Math.min(i, 8) * 120 + n * 55}ms` }}
-                      />
+                      // Ruang label selalu ada pada sel bercentang agar lingkaran sebaris sejajar.
+                      <span className="flex flex-col items-center gap-1 pt-3.5">
+                        <TktCheck
+                          className="animate-check"
+                          style={{ animationDelay: `${300 + Math.min(i, 8) * 120 + n * 55}ms` }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="min-h-2.5 text-[10px] font-bold uppercase leading-none tracking-wide text-navy-700 lg:text-[11px]"
+                        >
+                          {entry && <span className="block">Entry</span>}
+                          {target && <span className={`block ${entry ? 'mt-0.5' : ''}`}>Target</span>}
+                        </span>
+                      </span>
                     )}
                     <span className="sr-only">
                       TKT {n}: {inRange ? 'Ya' : 'Tidak'}
+                      {role && ` (TKT ${role})`}
                     </span>
                   </td>
                 );

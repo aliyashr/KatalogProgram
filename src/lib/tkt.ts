@@ -47,6 +47,20 @@ export function getTktLabel(p: TktInput): string {
   return p.tkt_start === p.tkt_end ? `TKT ${p.tkt_start}` : `TKT ${p.tkt_start}–${p.tkt_end}`;
 }
 
+/** Peran level `n` dalam rentang program: TKT entry (terendah) dan/atau TKT target (tertinggi). */
+export function getTktEndpoints(n: number, p: TktInput): { entry: boolean; target: boolean } {
+  if (!hasTkt(p)) return { entry: false, target: false };
+  return { entry: n === p.tkt_start, target: n === p.tkt_end };
+}
+
+/** "TKT entry 1 · TKT target 4" atau "TKT entry & target 4". Kosong bila TKT belum diisi. */
+export function getEntryTargetLabel(p: TktInput): string {
+  if (!hasTkt(p)) return '';
+  return p.tkt_start === p.tkt_end
+    ? `TKT entry & target ${p.tkt_start}`
+    : `TKT entry ${p.tkt_start} · TKT target ${p.tkt_end}`;
+}
+
 /** Grup TKT yang beririsan dengan rentang program, berurutan. */
 export function getTktGroups(p: TktInput): TktGroup[] {
   if (!hasTkt(p)) return [];

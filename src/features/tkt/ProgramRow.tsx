@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
-import { getTktLabel, hasTkt } from '../../lib/tkt';
+import { getEntryTargetLabel, hasTkt } from '../../lib/tkt';
 import { TktScale } from './TktScale';
 
 interface ProgramRowProps {
   program: Program;
 }
 
-/** Kartu program untuk peta TKT versi mobile: judul, rentang TKT, status, skala 1–9 bernomor. */
+/** Kartu program untuk peta TKT versi mobile: judul, TKT entry & target, status, skala 1–9 bernomor. */
 export function ProgramRow({ program }: ProgramRowProps) {
   return (
     <Link
@@ -20,7 +20,7 @@ export function ProgramRow({ program }: ProgramRowProps) {
         {program.title}
       </span>
       {hasTkt(program) && (
-        <span className="mt-1 block text-sm font-bold text-navy-900">{getTktLabel(program)}</span>
+        <span className="mt-1 block text-sm font-bold text-navy-900">{getEntryTargetLabel(program)}</span>
       )}
       <StatusBadge
         status={getProgramStatus(program)}

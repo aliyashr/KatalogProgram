@@ -2,7 +2,7 @@ import { TktCheck } from './TktCells';
 
 const TKT_MAP_TITLE = 'Pemetaan Eligibilitas Tingkat Kesiapterapan Teknologi (TKT)';
 
-/** Judul peta + keterangan arti sel bercentang. */
+/** Judul peta + keterangan arti sel bercentang serta label Entry/Target. */
 export function TktHeader({ titleId }: { titleId: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
@@ -14,6 +14,13 @@ export function TktHeader({ titleId }: { titleId: string }) {
           <TktCheck className="h-5 w-5 [&>svg]:h-3 [&>svg]:w-3" />
         </span>
         TKT yang dapat diajukan
+        <span className="text-neutral-300" aria-hidden="true">
+          |
+        </span>
+        <span>
+          <b className="font-semibold text-navy-900">Entry</b> TKT awal,{' '}
+          <b className="font-semibold text-navy-900">Target</b> TKT akhir yang dituju
+        </span>
       </p>
     </div>
   );
