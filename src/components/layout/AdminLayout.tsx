@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession, useSignOut } from '../../features/auth/api';
+import { useScrollTopOnNavigate } from '../../hooks/useScrollTopOnNavigate';
 import { SiteLogos } from './SiteLogos';
 
 /** Ukuran & gaya teks sama dengan menu header publik (`SiteHeader`). */
@@ -18,6 +19,7 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [signingOut, setSigningOut] = useState(false);
+  useScrollTopOnNavigate();
 
   const onSignOut = async () => {
     setSigningOut(true);

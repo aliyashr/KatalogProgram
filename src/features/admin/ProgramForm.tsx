@@ -12,7 +12,6 @@ import type { Category, Program } from '../../lib/supabase';
 import { slugify } from '../../lib/slug';
 import { getStageLabel, getTktLabel, TKT_LEVELS, type TktInput } from '../../lib/tkt';
 import { ProgramDetailView } from '../programs/ProgramDetailView';
-import { ProgramModal } from '../programs/ProgramModal';
 import { TktScale } from '../tkt/TktScale';
 import { describeError } from './errors';
 import { FieldError, hintClass, inputClass, labelClass } from './formStyles';
@@ -56,42 +55,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Pratinjau: popup program dulu, tombol "Detail" berpindah ke halaman detail. */
-function PreviewDialogs({
-  mode,
-  program,
-  onMode,
-}: {
-  mode: 'modal' | 'detail';
-  program: Program;
-  onMode: (mode: 'modal' | 'detail' | null) => void;
-}) {
+/** Pratinjau halaman detail program dengan data form (belum disimpan). */
+function PreviewDialog({ program, onClose }: { program: Program; onClose: () => void }) {
   const titleId = useId();
-  if (mode === 'modal') {
-    return (
-      <ProgramModal
-        program={program}
-        onClose={() => onMode(null)}
-        onDetail={() => onMode('detail')}
-      />
-    );
-  }
   return (
-    <Modal
-      onClose={() => onMode(null)}
-      labelledBy={titleId}
-      className="max-w-[1440px] overflow-hidden"
-    >
+    <Modal onClose={onClose} labelledBy={titleId} className="max-w-[1440px] overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy-900/10 px-5 py-3 sm:px-7">
         <h2 id={titleId} className="text-sm font-semibold text-navy-900">
           Pratinjau halaman detail
         </h2>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => onMode('modal')}>
-            Lihat popup
-          </Button>
-          <CloseButton onClick={() => onMode(null)} label="Tutup pratinjau" />
-        </div>
+        <CloseButton onClick={onClose} label="Tutup pratinjau" />
       </div>
       <ProgramDetailView program={program} preview />
     </Modal>
@@ -108,9 +81,7 @@ export function ProgramForm({
   const isEdit = program !== undefined;
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | undefined>(initialNotice);
-  const [preview, setPreview] = useState<{ mode: 'modal' | 'detail'; program: Program } | null>(
-    null,
-  );
+  const [preview, setPreview] = useState<Program | null>(null);
 
   const {
     register,
@@ -181,16 +152,13 @@ export function ProgramForm({
     const payload = toProgramPayload(getValues());
     const now = new Date().toISOString();
     setPreview({
-      mode: 'modal',
-      program: {
-        ...payload,
-        org: program?.org ?? null,
-        funding_detail: program?.funding_detail ?? null,
-        slug: slug || 'pratinjau',
-        id: program?.id ?? 'pratinjau',
-        created_at: program?.created_at ?? now,
-        updated_at: now,
-      },
+      ...payload,
+      org: program?.org ?? null,
+      funding_detail: program?.funding_detail ?? null,
+      slug: slug || 'pratinjau',
+      id: program?.id ?? 'pratinjau',
+      created_at: program?.created_at ?? now,
+      updated_at: now,
     });
   };
 
@@ -411,7 +379,7 @@ export function ProgramForm({
               Tautan pengajuan
             </label>
             <p id="apply_url-hint" className={hintClass}>
-              Dibuka di tab baru lewat tombol “Buat Pengajuan” saat status Dibuka.
+              Dibuka di tab baru lewat tombol “Ajukan Proposal” saat status Dibuka.
             </p>
             <input
               type="url"
@@ -449,7 +417,7 @@ export function ProgramForm({
           />
           <ListField
             name="requirements"
-            label="Persyaratan"
+            label="Ketentuan umum"
             placeholder={'Dosen tetap perguruan tinggi\nMemiliki NIDN/NIDK'}
             register={register}
           />
@@ -542,13 +510,7 @@ export function ProgramForm({
         </div>
       </form>
 
-      {preview && (
-        <PreviewDialogs
-          mode={preview.mode}
-          program={preview.program}
-          onMode={(mode) => setPreview(mode ? { ...preview, mode } : null)}
-        />
-      )}
+      {preview && <PreviewDialog program={preview} onClose={() => setPreview(null)} />}
     </>
   );
 }

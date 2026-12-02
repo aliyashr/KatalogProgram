@@ -132,7 +132,7 @@ describe('ProgramDetailPage', () => {
       screen.getByRole('img', { name: 'TKT 3–6 pada skala TKT 1 sampai 9' }),
     ).toBeInTheDocument();
 
-    for (const name of ['Tentang Program', 'Tujuan', 'Persyaratan', 'Keluaran', 'Timeline']) {
+    for (const name of ['Tentang Program', 'Tujuan', 'Ketentuan Umum', 'Keluaran', 'Timeline']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
     }
 
@@ -149,7 +149,7 @@ describe('ProgramDetailPage', () => {
     expect(within(info).queryByText('Penyelenggara')).not.toBeInTheDocument();
     expect(within(info).getByText('Kontrak 3 Tahun')).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /Buat Pengajuan/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Ajukan Proposal/ })).toHaveAttribute(
       'href',
       full.apply_url,
     );
@@ -169,7 +169,7 @@ describe('ProgramDetailPage', () => {
     expect(screen.getByText('TKT 4')).toBeInTheDocument();
     expect(screen.queryByText(/Lintas TKT/)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Keluaran' })).toBeInTheDocument();
-    for (const name of ['Tentang Program', 'Tujuan', 'Persyaratan', 'Timeline']) {
+    for (const name of ['Tentang Program', 'Tujuan', 'Ketentuan Umum', 'Timeline']) {
       expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
     }
 
@@ -192,7 +192,8 @@ describe('ProgramDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Skema' })).toBeInTheDocument();
     const dasar = screen.getByRole('button', { name: /Skema Penelitian Dasar/ });
     expect(dasar).toHaveAttribute('aria-expanded', 'false');
-    expect(dasar).toHaveTextContent('TKT 1–3 · 2 ruang lingkup');
+    expect(dasar).toHaveTextContent('TKT 1–3');
+    expect(dasar).toHaveTextContent('2 ruang lingkup');
     expect(screen.getByRole('button', { name: /Skema Penelitian Terapan/ })).toBeDisabled();
     expect(screen.queryByRole('link', { name: /PDP/ })).not.toBeInTheDocument();
 

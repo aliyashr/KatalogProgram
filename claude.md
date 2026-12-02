@@ -22,10 +22,10 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   Kartu & panel: putih dengan border `#E5E7EB`, bukan abu. Warna ikuti design token di bawah.
 - Header/nav, logo, dan footer ikuti mockup; aset logo ada di `src/assets/logos/`.
 - Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
-  tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
+  tabel, melainkan kartu ringkasan program yang disusun ke samping
   dan digulir horizontal. Tiap elemen kartu menempati baris CSS subgrid sendiri agar sejajar
-  antarkartu: kategori, judul, status/tenggat, deskripsi singkat, Persyaratan (bukan Tujuan;
-  maks 3), TKT, lalu tombol Detail (gold) + Daftar (garis navy, `apply_url` di tab baru). Header popup putih (judul
+  antarkartu: kategori, judul, status/tenggat, deskripsi singkat, Ketentuan Umum (kolom requirements; bukan Tujuan;
+  maks 3), TKT, lalu tombol Detail (garis navy) + Ajukan Proposal (gold, `apply_url` di tab baru). Header popup putih (judul
   navy, jumlah program tebal), latar daftar putih, kartu berborder gold (2px) + `shadow-panel`, tanpa nama tahapan TKT.
 - Pengecualian lain: peta TKT di halaman kategori (mockup 02/03) berupa tabel simetris
   (`features/tkt/TktTable`, desktop): kolom kiri judul + chip status soft (tanpa label "TKT x–y"),
@@ -36,10 +36,17 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   `tkt.range` #E6ECF5 + lingkaran navy bercentang, di luar rentang abu #F4F5F7; panel putih
   `rounded-xl` ber-`shadow-panel`. Mobile: kartu dengan `TktScale`.
   Tanpa nomor urut, bar mini, atau simbol tambahan. Fungsinya membandingkan TKT antarprogram.
+  Hover/fokus baris: garis navy tipis, latar judul biru lembut, judul bergaris bawah, sel rentang
+  `tkt.range-hover`, dan teks "Klik untuk melihat detail program" di samping chip status.
+- Popup program (mockup 04) DIHAPUS atas permintaan pemilik produk: klik program di tabel/kartu TKT
+  langsung ke `/program/:slug`. Tautan lama `?program=<slug>` dialihkan ke halaman detail.
+  Pratinjau admin langsung menampilkan halaman detail.
+- Setiap pindah halaman (pathname berubah) tampilan mulai dari atas (`hooks/useScrollTopOnNavigate`,
+  dipakai PublicLayout & AdminLayout).
 - Kolom kanan halaman detail program (atas permintaan pemilik produk): kartu info berikon (Unit
   pengelola, Pendanaan, Durasi, Kanal usulan; Penyelenggara tidak ditampilkan), kartu Jadwal
   (Status saat ini berwarna status + Periode), lalu tombol "Unduh Panduan" (sekunder, garis
-  navy) dan "Buat Pengajuan" (gold, CTA utama). Kartu bagian halaman detail memakai
+  navy) dan "Ajukan Proposal" (gold, CTA utama). Kartu bagian halaman detail memakai
   `shadow-panel` agar pemisah antarbagian jelas.
 - Font utama: Google Sans (via Google Fonts, bobot 400/500/600/700). Menggantikan Poppins dari versi lama.
 
@@ -63,15 +70,15 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   supaya terlihat lengkap, dan jangan ulang informasi yang sama di beberapa tempat.
 - Warna hanya untuk makna (status, rentang TKT, urgensi), bukan hiasan. Tanpa gradien,
   glow, glassmorphism, emoji, atau tumpukan shadow + border + chip. (Pengecualian: backdrop
-  blur di belakang modal, sesuai mockup Frame 3; dan motif kotak kuning pudar dari logo Ditjen
+  blur di belakang modal, sesuai mockup Frame 3; dan motif kuning pudar dari gambar `assets/logos/ditjen-motif.png` (versi transparan "Untitled design (9)"; juga sumber favicon)
   (`components/layout/DitjenMotif`, beberapa di tepi layar) di latar halaman publik atas
   permintaan pemilik produk.) Latar dasar putih polos #FFFFFF; halaman admin tanpa motif.
   Layout & header publik jangan diberi `bg-white` penuh agar motif terlihat.
 - Tanpa ikon panah di tombol/baris yang bisa diklik. Tombol kembali selalu memakai
   `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`). Pengecualian atas
-  permintaan pemilik produk: daftar Skema di halaman detail memakai pil "Lihat ruang lingkup"
-  + chevron (biru lembut `tkt.range`, navy saat terbuka) dan baris ruang lingkup berlatar
-  `#F4F5F7` dengan teks "Lihat detail" agar jelas bisa dibuka / diklik.
+  permintaan pemilik produk: kartu Skema di halaman detail (tanpa aksen gold; chip
+  TKT `tkt.range`, tombol bulat chevron biru lembut → navy saat terbuka) dengan daftar ruang
+  lingkup bergaris pemisah: nomor "01" (navy-500), nama, dan panah → di kanan.
 - Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
   sendiri: Program, Lihat situs, email akun, Keluar.
 - Gaya admin mengikuti halaman publik: pil "Admin" navy (teks gold) di samping logo; kartu
@@ -113,7 +120,7 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   halaman `/program/:slug/:scope` tanpa Tujuan & Timeline. Slug ruang lingkup dibuat dari nama
   saat disimpan (unik per program) dan tidak berubah setelahnya.
 - Istilah status konsisten di seluruh UI: "Dibuka", "Akan Dibuka", "Ditutup".
-- Tombol "Buat Pengajuan" membuka `apply_url` eksternal di tab baru; hanya aktif saat status Dibuka.
+- Tombol "Ajukan Proposal" membuka `apply_url` eksternal di tab baru; hanya aktif saat status Dibuka.
 - Semua copy UI berbahasa Indonesia.
 
 ## Keamanan
@@ -143,13 +150,13 @@ src/
     ui/       Modal, Button, StatusBadge, Skeleton, EmptyState
   features/
     categories/ CategoryCard, api.ts
-    programs/   OpenProgramsButton, OpenProgramsModal, ProgramModal, ProgramSections,
+    programs/   OpenProgramsButton, OpenProgramsModal, ProgramSections,
                 ProgramTimeline, ProgramSchemes, ApplyCard, ProgramInfoCard, api.ts
     tkt/        TktMap, TktHeader, TktTable, ProgramRow, TktCells, TktScale
     auth/       RequireAdmin
     admin/      ProgramCardList, ProgramForm, ListField, TimelineField, SchemesField, GuideUpload
   lib/        supabase.ts, status.ts, tkt.ts, date.ts, schemes.ts
-  hooks/      useModalParam.ts
+  hooks/      useModalParam.ts, useScrollTopOnNavigate.ts
   pages/      HomePage, CategoryPage, ProgramDetailPage, ProgramScopePage, NotFound, admin/*
 ```
 Jika perlu menyimpang dari struktur ini, jelaskan alasannya di rencana (Plan Mode) sebelum mengerjakan.

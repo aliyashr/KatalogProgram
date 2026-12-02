@@ -27,17 +27,13 @@ function ScopeEditor({
   register,
   schemeIndex,
   index,
-  total,
   errors,
   onRemove,
-  onMove,
 }: SharedProps & {
   schemeIndex: number;
   index: number;
-  total: number;
   errors: NonNullable<SchemeErrors>['scopes'];
   onRemove: () => void;
-  onMove: (to: number) => void;
 }) {
   const base = `schemes.${schemeIndex}.scopes.${index}` as const;
   const [name, slug] = useWatch({ control, name: [`${base}.name`, `${base}.slug`] });
@@ -55,24 +51,6 @@ function ScopeEditor({
           {name.trim() || `Ruang lingkup ${n}`}
         </p>
         <div className="flex items-center">
-          <button
-            type="button"
-            className={smallButtonClass}
-            disabled={index === 0}
-            onClick={() => onMove(index - 1)}
-            aria-label={`Naikkan ruang lingkup ${n}`}
-          >
-            Naik
-          </button>
-          <button
-            type="button"
-            className={smallButtonClass}
-            disabled={index === total - 1}
-            onClick={() => onMove(index + 1)}
-            aria-label={`Turunkan ruang lingkup ${n}`}
-          >
-            Turun
-          </button>
           <button
             type="button"
             className={smallButtonClass}
@@ -162,16 +140,12 @@ function SchemeEditor({
   control,
   register,
   index,
-  total,
   errors,
   onRemove,
-  onMove,
 }: SharedProps & {
   index: number;
-  total: number;
   errors: SchemeErrors | undefined;
   onRemove: () => void;
-  onMove: (to: number) => void;
 }) {
   const scopes = useFieldArray({ control, name: `schemes.${index}.scopes` });
   const id = `scheme-${index}`;
@@ -183,24 +157,6 @@ function SchemeEditor({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold text-navy-900">Skema {n}</p>
         <div className="-mr-2 flex items-center">
-          <button
-            type="button"
-            className={smallButtonClass}
-            disabled={index === 0}
-            onClick={() => onMove(index - 1)}
-            aria-label={`Naikkan skema ${n}`}
-          >
-            Naik
-          </button>
-          <button
-            type="button"
-            className={smallButtonClass}
-            disabled={index === total - 1}
-            onClick={() => onMove(index + 1)}
-            aria-label={`Turunkan skema ${n}`}
-          >
-            Turun
-          </button>
           <button
             type="button"
             className={smallButtonClass}
@@ -266,10 +222,8 @@ function SchemeEditor({
                   register={register}
                   schemeIndex={index}
                   index={j}
-                  total={scopes.fields.length}
                   errors={errors?.scopes}
                   onRemove={() => scopes.remove(j)}
-                  onMove={(to) => scopes.move(j, to)}
                 />
               ))}
             </ul>
@@ -296,7 +250,7 @@ export function SchemesField({
   register,
   errors,
 }: SharedProps & { errors: FieldErrors<ProgramFormValues>['schemes'] }) {
-  const { fields, append, remove, move } = useFieldArray({ control, name: 'schemes' });
+  const { fields, append, remove } = useFieldArray({ control, name: 'schemes' });
 
   return (
     <fieldset>
@@ -312,10 +266,8 @@ export function SchemesField({
               control={control}
               register={register}
               index={i}
-              total={fields.length}
               errors={errors?.[i]}
               onRemove={() => remove(i)}
-              onMove={(to) => move(i, to)}
             />
           ))}
         </ol>

@@ -14,7 +14,6 @@ interface TktMapProps {
   isError: boolean;
   isRefetching: boolean;
   onRetry: () => void;
-  onSelect: (slug: string) => void;
 }
 
 function LoadingRows() {
@@ -32,14 +31,7 @@ function LoadingRows() {
  * Peta eligibilitas TKT untuk membandingkan program. Desktop: tabel simetris (program × TKT 1–9).
  * Mobile: kartu per program dengan skala TKT bernomor.
  */
-export function TktMap({
-  programs,
-  isPending,
-  isError,
-  isRefetching,
-  onRetry,
-  onSelect,
-}: TktMapProps) {
+export function TktMap({ programs, isPending, isError, isRefetching, onRetry }: TktMapProps) {
   const titleId = useId();
 
   return (
@@ -67,11 +59,11 @@ export function TktMap({
           />
         ) : (
           <>
-            <TktTable programs={programs} onSelect={onSelect} />
+            <TktTable programs={programs} />
             <ul aria-label="Daftar program" className="space-y-3 md:hidden">
               {programs.map((program, i) => (
                 <li key={program.id} className="animate-rise" style={stagger(i)}>
-                  <ProgramRow program={program} onSelect={onSelect} />
+                  <ProgramRow program={program} />
                 </li>
               ))}
             </ul>

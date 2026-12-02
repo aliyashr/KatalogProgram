@@ -1,24 +1,20 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { OpenProgramsModal } from '../../features/programs/OpenProgramsModal';
-import { ProgramModal } from '../../features/programs/ProgramModal';
 import { useModalParam } from '../../hooks/useModalParam';
+import { useScrollTopOnNavigate } from '../../hooks/useScrollTopOnNavigate';
 import { DitjenMotif } from './DitjenMotif';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
-/** Modal yang dikendalikan query URL (`?daftar=dibuka`, `?program=<slug>`), berlaku di semua halaman publik. */
+/**
+ * Modal yang dikendalikan query URL (`?daftar=dibuka`), berlaku di semua halaman publik.
+ * Tautan lama `?program=<slug>` (dulu popup program) dialihkan ke halaman detail.
+ */
 function UrlModals() {
   const modal = useModalParam();
 
   if (modal.program) {
-    return (
-      <ProgramModal
-        key={modal.program}
-        slug={modal.program}
-        onClose={modal.closeAll}
-        onBack={modal.daftar === 'dibuka' ? modal.back : undefined}
-      />
-    );
+    return <Navigate to={`/program/${encodeURIComponent(modal.program)}`} replace />;
   }
   if (modal.daftar === 'dibuka') {
     return <OpenProgramsModal onClose={modal.closeAll} />;
@@ -27,8 +23,9 @@ function UrlModals() {
 }
 
 export function PublicLayout() {
-  // Kunci = pathname saja: animasi masuk halaman tidak terulang saat popup (?program=…) dibuka.
+  // Kunci = pathname saja: animasi masuk halaman tidak terulang saat popup (?daftar=…) dibuka.
   const { pathname } = useLocation();
+  useScrollTopOnNavigate();
   return (
     <div className="relative isolate flex min-h-screen flex-col">
       <DitjenMotif />

@@ -1,3 +1,4 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
@@ -7,7 +8,6 @@ import { TktCheck } from './TktCells';
 
 interface TktTableProps {
   programs: Program[];
-  onSelect: (slug: string) => void;
 }
 
 const isGroupStart = (n: number) => TKT_GROUPS.some((g) => g.start === n);
@@ -18,7 +18,8 @@ const isGroupStart = (n: number) => TKT_GROUPS.some((g) => g.start === n);
  * putih); sel dalam rentang biru lembut bercentang navy, di luar rentang abu netral. Garis tipis
  * hanya di awal kelompok (1, 4, 7). Seluruh baris bisa diklik; tombol judul untuk keyboard.
  */
-export function TktTable({ programs, onSelect }: TktTableProps) {
+export function TktTable({ programs }: TktTableProps) {
+  const navigate = useNavigate();
   return (
     <div className="hidden rounded-xl border border-neutral-200 bg-white px-3 py-1 shadow-panel md:block lg:px-4">
       <table className="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-2 text-left">
@@ -63,41 +64,51 @@ export function TktTable({ programs, onSelect }: TktTableProps) {
           {programs.map((p, i) => (
             <tr
               key={p.id}
-              onClick={() => onSelect(p.slug)}
+              onClick={() => navigate(`/program/${p.slug}`)}
               style={stagger(i)}
               className="group animate-rise cursor-pointer"
             >
               <th
                 scope="row"
-                className="rounded-l-md border-y border-l border-neutral-200 bg-white px-5 py-4 align-middle font-normal transition-colors group-hover:bg-neutral-100"
+                className="rounded-l-md border-y border-l border-neutral-200 bg-white px-5 py-4 align-middle font-normal transition-colors group-focus-within:border-y-navy-500/50 group-focus-within:border-l-navy-500/50 group-hover:border-y-navy-500/50 group-hover:border-l-navy-500/50 group-hover:bg-tkt-range/50"
               >
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelect(p.slug);
-                  }}
-                  className="rounded text-left text-base font-semibold leading-snug text-navy-900 lg:text-lg"
+                <Link
+                  to={`/program/${p.slug}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="block rounded text-left text-base font-semibold leading-snug text-navy-900 decoration-navy-500/60 underline-offset-4 group-hover:underline lg:text-lg"
                 >
                   {p.title}
-                </button>
-                <StatusBadge
-                  status={getProgramStatus(p)}
-                  label={getStatusLabel(p)}
-                  variant="soft"
-                  className="mt-2"
-                />
+                </Link>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <StatusBadge
+                    status={getProgramStatus(p)}
+                    label={getStatusLabel(p)}
+                    variant="soft"
+                  />
+                  {/* Petunjuk muncul saat baris disorot; tempatnya selalu ada agar baris tidak bergeser. */}
+                  <span
+                    aria-hidden="true"
+                    className="text-xs font-medium text-navy-500 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                  >
+                    Klik untuk melihat detail program
+                  </span>
+                </div>
               </th>
               {TKT_LEVELS.map((n) => {
                 const inRange = isInRange(n, p);
                 return (
                   <td
                     key={n}
-                    className={`border-y border-neutral-200 text-center align-middle transition-colors ${
+                    className={`border-y border-neutral-200 text-center align-middle transition-colors group-focus-within:border-y-navy-500/50 group-hover:border-y-navy-500/50 ${
                       isGroupStart(n) ? 'border-l' : ''
-                    } ${n === 9 ? 'rounded-r-md border-r' : ''} ${
-                      inRange ? 'bg-tkt-range' : 'bg-neutral-100 group-hover:bg-neutral-200'
+                    } ${
+                      n === 9
+                        ? 'rounded-r-md border-r group-focus-within:border-r-navy-500/50 group-hover:border-r-navy-500/50'
+                        : ''
+                    } ${
+                      inRange
+                        ? 'bg-tkt-range group-hover:bg-tkt-range-hover'
+                        : 'bg-neutral-100 group-hover:bg-neutral-200'
                     }`}
                   >
                     {inRange && (

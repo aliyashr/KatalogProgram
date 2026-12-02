@@ -33,6 +33,8 @@ export default {
         // Sel tabel TKT yang termasuk rentang program.
         tkt: {
           range: '#E6ECF5',
+          // Sel rentang saat baris tabel disorot.
+          'range-hover': '#D3DDEC',
         },
         // Galat form/aksi admin (terpisah dari status pendaftaran). Kontras #B91C1C di putih ≈ 6.5:1.
         danger: {

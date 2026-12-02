@@ -5,7 +5,6 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useCategory, useProgramsByCategory } from '../features/programs/api';
 import { TktMap } from '../features/tkt/TktMap';
-import { useModalParam } from '../hooks/useModalParam';
 import { NotFoundPage } from './NotFoundPage';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
@@ -13,7 +12,6 @@ const container = 'mx-auto w-full max-w-page px-4 pb-16 sm:px-8 lg:px-12 lg:pb-2
 
 export function CategoryPage() {
   const { slug } = useParams();
-  const modal = useModalParam();
   const category = useCategory(slug);
   const programs = useProgramsByCategory(slug);
   const notFound = !slug || (category.isSuccess && !category.data);
@@ -65,7 +63,6 @@ export function CategoryPage() {
             isError={programs.isError}
             isRefetching={programs.isRefetching}
             onRetry={() => void programs.refetch()}
-            onSelect={(programSlug) => modal.open('program', programSlug)}
           />
         </>
       )}

@@ -27,7 +27,7 @@ function nonEmpty(items: string[]): string[] {
   return items.map((s) => s.trim()).filter(Boolean);
 }
 
-/** Tentang Program, Tujuan, lalu Persyaratan & Keluaran berdampingan. Section kosong disembunyikan. */
+/** Tentang Program, Tujuan, lalu Ketentuan Umum & Keluaran berdampingan. Section kosong disembunyikan. */
 export function ProgramSections({ program }: { program: SectionsProgram }) {
   const about = program.about?.trim() || program.summary?.trim();
   const goals = nonEmpty(program.goals);
@@ -51,7 +51,7 @@ export function ProgramSections({ program }: { program: SectionsProgram }) {
       {(requirements.length > 0 || outputs.length > 0) && (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
           {requirements.length > 0 && (
-            <DetailSection title="Persyaratan">
+            <DetailSection title="Ketentuan Umum">
               <BulletList items={requirements} />
             </DetailSection>
           )}

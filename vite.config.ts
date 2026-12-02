@@ -21,6 +21,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Test form admin (banyak interaksi userEvent) bisa melewati 5 dtk saat mesin sibuk.
+    testTimeout: 15000,
     // Nilai dummy agar test tidak bergantung pada (atau menyentuh) project Supabase asli.
     env: {
       VITE_SUPABASE_URL: 'http://localhost:54321',

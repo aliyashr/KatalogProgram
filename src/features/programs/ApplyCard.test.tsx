@@ -12,10 +12,10 @@ const base = {
 };
 
 describe('ApplyCard', () => {
-  it('Dibuka → tautan gold "Buat Pengajuan" ke apply_url di tab baru + status di kartu Jadwal', () => {
+  it('Dibuka → tautan gold "Ajukan Proposal" ke apply_url di tab baru + status di kartu Jadwal', () => {
     render(<ApplyCard program={base} today={TODAY} />);
 
-    const link = screen.getByRole('link', { name: /Buat Pengajuan/ });
+    const link = screen.getByRole('link', { name: /Ajukan Proposal/ });
     expect(link).toHaveAttribute('href', base.apply_url);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -37,7 +37,7 @@ describe('ApplyCard', () => {
         today={TODAY}
       />,
     );
-    expect(screen.getByRole('link', { name: /Buat Pengajuan/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Ajukan Proposal/ })).toBeInTheDocument();
     expect(screen.getByTestId('apply-period')).toHaveTextContent('Sepanjang tahun');
   });
 
@@ -51,7 +51,7 @@ describe('ApplyCard', () => {
     expect(
       screen.getByRole('button', { name: 'Pendaftaran dibuka 15 Desember 2026' }),
     ).toBeDisabled();
-    expect(screen.queryByRole('link', { name: /Buat Pengajuan/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ajukan Proposal/ })).not.toBeInTheDocument();
   });
 
   it('Akan Dibuka tanpa tanggal → tombol nonaktif "Jadwal segera diumumkan"', () => {
@@ -68,7 +68,7 @@ describe('ApplyCard', () => {
       />,
     );
     expect(screen.getByRole('button', { name: 'Pendaftaran ditutup' })).toBeDisabled();
-    expect(screen.queryByRole('link', { name: /Buat Pengajuan/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ajukan Proposal/ })).not.toBeInTheDocument();
   });
 
   it('Dibuka tanpa apply_url → tidak merender tautan kosong', () => {

@@ -153,22 +153,18 @@ describe('ProgramFormPage (buat baru)', () => {
     expect(screen.getByRole('button', { name: 'Simpan' })).toBeEnabled();
   });
 
-  it('Pratinjau membuka popup lalu halaman detail dengan data form', async () => {
+  it('Pratinjau langsung membuka halaman detail dengan data form', async () => {
     const user = userEvent.setup();
     renderNew();
     await fillValid(user);
     await user.type(screen.getByLabelText('Ringkasan'), 'Ringkasan uji.');
     await user.click(screen.getByRole('button', { name: 'Pratinjau' }));
 
-    const popup = screen.getByRole('dialog', { name: 'Riset Dasar 2026' });
-    expect(within(popup).getByText('Ringkasan uji.')).toBeInTheDocument();
-    expect(within(popup).queryByRole('link', { name: 'Detail' })).not.toBeInTheDocument();
-
-    await user.click(within(popup).getByRole('button', { name: 'Detail' }));
     const detail = screen.getByRole('dialog', { name: 'Pratinjau halaman detail' });
     expect(
       within(detail).getByRole('heading', { level: 1, name: 'Riset Dasar 2026' }),
     ).toBeInTheDocument();
+    expect(within(detail).getByText('Ringkasan uji.')).toBeInTheDocument();
     expect(within(detail).queryByRole('link', { name: /Kembali ke/ })).not.toBeInTheDocument();
 
     await user.click(within(detail).getByRole('button', { name: 'Tutup pratinjau' }));

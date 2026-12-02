@@ -106,9 +106,7 @@ describe('CategoryPage', () => {
       }),
     ).toBeInTheDocument();
 
-    const rows = within(screen.getByRole('list', { name: 'Daftar program' })).getAllByRole(
-      'button',
-    );
+    const rows = within(screen.getByRole('list', { name: 'Daftar program' })).getAllByRole('link');
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveAccessibleName(
       /Penelitian Reguler BIMA.*Dibuka s\.d\. 31 Desember 2099.*TKT 1–4/,
@@ -117,6 +115,7 @@ describe('CategoryPage', () => {
       /Riset Berkelanjutan.*Akan dibuka 15 Januari 2099.*TKT 7–9/,
     );
     expect(rows[2]).toHaveAccessibleName(/PUI-PT.*Ditutup/);
+    expect(rows[0]).toHaveAttribute('href', '/program/penelitian-reguler');
   });
 
   it('tabel desktop: header kelompok & 1–9, satu baris per program, sel dalam rentang = Ya', () => {
@@ -137,24 +136,28 @@ describe('CategoryPage', () => {
     );
   });
 
-  it('klik baris membuka popup; Detail menuju halaman detail; Back browser menutup popup', async () => {
+  it('klik judul atau sel baris langsung ke halaman detail (tanpa popup); Back kembali ke kategori', async () => {
     const user = userEvent.setup();
     const router = renderAt('/kategori/riset-hulu');
-
-    await user.click(
-      within(screen.getByRole('table')).getByRole('button', { name: 'Penelitian Reguler BIMA' }),
-    );
-    expect(router.state.location.search).toBe('?program=penelitian-reguler');
-    const dialog = screen.getByRole('dialog', { name: 'Penelitian Reguler BIMA' });
-    expect(within(dialog).getByRole('link', { name: 'Detail' })).toHaveAttribute(
+    const table = screen.getByRole('table');
+    expect(within(table).getByRole('link', { name: 'Penelitian Reguler BIMA' })).toHaveAttribute(
       'href',
       '/program/penelitian-reguler',
     );
-    expect(within(dialog).queryByRole('button', { name: /Kembali ke daftar/ })).toBeNull();
+
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    const row = within(table).getByRole('row', { name: /Penelitian Reguler BIMA/ });
+    await user.click(within(row).getAllByRole('cell')[0]!);
+    expect(router.state.location.pathname).toBe('/program/penelitian-reguler');
+    // Halaman baru selalu mulai dari atas.
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Penelitian Reguler BIMA' }),
+    ).toBeInTheDocument();
 
     await act(() => router.navigate(-1));
-    expect(router.state.location.search).toBe('');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/kategori/riset-hulu');
   });
 
   it('kategori tidak dikenal → 404', () => {

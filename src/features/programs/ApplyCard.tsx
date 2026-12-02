@@ -114,14 +114,14 @@ function ApplyAction({ program, status }: { program: ApplyCardProgram; status: P
       className="bg-gold text-navy-900 hover:brightness-95 focus-visible:outline-navy-900"
     >
       <PlusIcon />
-      Buat Pengajuan
+      Ajukan Proposal
     </ExternalAction>
   );
 }
 
 /**
  * Kolom kanan bagian bawah: kartu Jadwal (status saat ini + periode), lalu tombol
- * "Unduh Panduan" (sekunder, garis navy) dan "Buat Pengajuan" (gold, CTA utama, aktif hanya saat Dibuka).
+ * "Unduh Panduan" (sekunder, garis navy) dan "Ajukan Proposal" (gold, CTA utama, aktif hanya saat Dibuka).
  */
 export function ApplyCard({ program, today = todayInJakarta(), className = '' }: ApplyCardProps) {
   const status = getProgramStatus(program, today);

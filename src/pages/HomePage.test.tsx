@@ -116,8 +116,8 @@ describe('HomePage', () => {
       'href',
       '/program/program-a',
     );
-    // apply_url kosong → tombol Daftar nonaktif.
-    expect(within(card).getByRole('button', { name: 'Daftar' })).toBeDisabled();
+    // apply_url kosong → tombol Ajukan Proposal nonaktif.
+    expect(within(card).getByRole('button', { name: 'Ajukan Proposal' })).toBeDisabled();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -160,17 +160,11 @@ describe('HomePage', () => {
     expect(router.state.location.search).toBe('');
   });
 
-  it('link langsung ke program (tanpa riwayat) bisa ditutup', async () => {
-    const user = userEvent.setup();
+  it('tautan lama ?program=<slug> dialihkan ke halaman detail', () => {
     const router = renderAt('/?program=program-a');
-    const detail = screen.getByRole('dialog', { name: 'Program A' });
-    expect(
-      within(detail).queryByRole('button', { name: 'Kembali ke daftar' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(within(detail).getByRole('button', { name: 'Tutup' }));
+    expect(router.state.location.pathname).toBe('/program/program-a');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(router.state.location.search).toBe('');
+    expect(screen.getByRole('heading', { level: 1, name: 'Program A' })).toBeInTheDocument();
   });
 
   it('empty state bila tidak ada program dibuka', async () => {

@@ -38,7 +38,7 @@ function DaysLeft({ program }: { program: Program }) {
   return <span className="text-xs font-medium text-status-closed">{formatDaysLeft(days)}</span>;
 }
 
-/** Persyaratan yang ditampilkan di kartu; sisanya ada di halaman Detail. */
+/** Butir ketentuan umum yang ditampilkan di kartu; sisanya ada di halaman Detail. */
 const MAX_REQUIREMENTS = 3;
 
 /** Jumlah baris kartu; tiap elemen satu baris agar sejajar antarkartu. */
@@ -46,7 +46,7 @@ const CARD_ROWS = 'grid-rows-[repeat(7,auto)]';
 const CARD_SPAN = 'row-span-7 grid grid-rows-subgrid';
 
 /**
- * Kartu memakai CSS subgrid: tiap elemen (kategori, judul, status, deskripsi, persyaratan,
+ * Kartu memakai CSS subgrid: tiap elemen (kategori, judul, status, deskripsi, ketentuan umum,
  * TKT, tombol) menempati satu baris yang tingginya dibagi dengan kartu lain di daftar,
  * sehingga semua elemen sejajar antarkartu. Baris kosong tetap dirender agar posisi tidak geser.
  */
@@ -83,13 +83,13 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
       <div className="pt-5">
         {shown.length > 0 && (
           <>
-            <h4 className="text-sm font-bold text-navy-900">Persyaratan</h4>
+            <h4 className="text-sm font-bold text-navy-900">Ketentuan Umum</h4>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700 marker:text-navy-500">
               {shown.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
-            {more > 0 && <p className="mt-1 text-sm text-neutral-500">+{more} persyaratan lain</p>}
+            {more > 0 && <p className="mt-1 text-sm text-neutral-500">+{more} ketentuan lain</p>}
           </>
         )}
       </div>
@@ -106,7 +106,7 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
           to={`/program/${program.slug}`}
           state={FROM_OPEN_PROGRAMS}
           aria-label={`Detail ${program.title}`}
-          className={buttonClass('accent', 'w-full text-base')}
+          className={buttonClass('secondary', 'w-full whitespace-nowrap border-navy-900 px-3 text-base')}
         >
           Detail
         </Link>
@@ -115,19 +115,19 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
             href={program.apply_url}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass('secondary', 'w-full border-navy-900 text-base')}
+            className={buttonClass('accent', 'w-full whitespace-nowrap px-3 text-base')}
           >
-            Daftar
+            Ajukan Proposal
             <span className="sr-only"> {program.title} (membuka tab baru)</span>
           </a>
         ) : (
           <button
             type="button"
             disabled
-            className={buttonClass('secondary', 'w-full text-base')}
+            className={buttonClass('secondary', 'w-full whitespace-nowrap px-3 text-base')}
             title="Tautan pendaftaran belum tersedia"
           >
-            Daftar
+            Ajukan Proposal
           </button>
         )}
       </div>
