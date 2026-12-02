@@ -3,7 +3,8 @@ import type { Program } from '../../lib/supabase';
 
 type SectionsProgram = Pick<Program, 'about' | 'summary' | 'goals' | 'requirements' | 'outputs'>;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** Judul + isi section di kolom konten halaman detail (juga dipakai halaman ruang lingkup). */
+export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="text-base font-bold text-navy-900 sm:text-lg">{title}</h2>
@@ -12,7 +13,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function BulletList({ items }: { items: string[] }) {
+export function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="list-disc space-y-1 pl-5 marker:text-navy-500">
       {items.map((item) => (
@@ -38,26 +39,26 @@ export function ProgramSections({ program }: { program: SectionsProgram }) {
   return (
     <div className="space-y-8">
       {about && (
-        <Section title="Tentang Program">
+        <DetailSection title="Tentang Program">
           <p className="whitespace-pre-line">{about}</p>
-        </Section>
+        </DetailSection>
       )}
       {goals.length > 0 && (
-        <Section title="Tujuan">
+        <DetailSection title="Tujuan">
           <BulletList items={goals} />
-        </Section>
+        </DetailSection>
       )}
       {(requirements.length > 0 || outputs.length > 0) && (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
           {requirements.length > 0 && (
-            <Section title="Persyaratan">
+            <DetailSection title="Persyaratan">
               <BulletList items={requirements} />
-            </Section>
+            </DetailSection>
           )}
           {outputs.length > 0 && (
-            <Section title="Keluaran">
+            <DetailSection title="Keluaran">
               <BulletList items={outputs} />
-            </Section>
+            </DetailSection>
           )}
         </div>
       )}

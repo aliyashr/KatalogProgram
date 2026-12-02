@@ -9,6 +9,7 @@ File terkait:
 | `supabase/migrations/0001_init.sql` | Tabel, fungsi `is_admin()`, trigger, RLS, bucket `guides` |
 | `supabase/migrations/0002_rename_pengabdian.sql` | Ganti nama kategori Pengabdian |
 | `supabase/migrations/0003_status_override.sql` | Kolom `status_override` (status dipaksa admin) |
+| `supabase/migrations/0004_program_schemes.sql` | Kolom `schemes` (skema & ruang lingkup program) |
 | `supabase/seed.sql` | 4 kategori, 5 program dari legacy, 16 program **data contoh** (keempat kategori) |
 | `supabase/tests/rls_manual.sql` | Query uji manual RLS untuk SQL Editor |
 | `supabase/tests/local_stub.sql` | Stub Supabase untuk menguji SQL di PostgreSQL biasa |
@@ -38,7 +39,7 @@ File terkait:
 ### Opsi A — SQL Editor (paling sederhana)
 
 1. Buka **SQL Editor → New query**.
-2. Tempel seluruh isi `supabase/migrations/0001_init.sql` → **Run**. Ulangi untuk `0002_…` dan `0003_…` secara berurutan (masing-masing di query baru).
+2. Tempel seluruh isi `supabase/migrations/0001_init.sql` → **Run**. Ulangi untuk `0002_…`, `0003_…`, dan `0004_…` secara berurutan (masing-masing di query baru).
 3. Buka query baru, tempel isi `supabase/seed.sql` → **Run**.
 
 Jalankan migrasi **sekali saja**, karena perintah `create table` akan error kalau dijalankan ulang. Seed aman dijalankan ulang (memakai upsert).

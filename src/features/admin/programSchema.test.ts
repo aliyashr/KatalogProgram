@@ -168,3 +168,59 @@ describe('toProgramPayload', () => {
     expect(toFormValues(program)).toEqual(valid);
   });
 });
+
+describe('skema & ruang lingkup', () => {
+  const scheme = {
+    name: ' Skema Dasar ',
+    tkt_start: '1',
+    tkt_end: '3',
+    scopes: [
+      {
+        slug: 'pdp',
+        name: 'PDP',
+        description: ' Pemula ',
+        outputs: '- Satu\n\nDua',
+        requirements: '',
+      },
+      { slug: '', name: 'PDP', description: '', outputs: '', requirements: '1. Syarat' },
+    ],
+  };
+
+  it('nilai form → kolom schemes: daftar dipecah, slug baru unik, slug lama tetap', () => {
+    expect(toProgramPayload({ ...valid, schemes: [scheme] }).schemes).toEqual([
+      {
+        name: 'Skema Dasar',
+        tkt_start: 1,
+        tkt_end: 3,
+        scopes: [
+          {
+            slug: 'pdp',
+            name: 'PDP',
+            description: 'Pemula',
+            outputs: ['Satu', 'Dua'],
+            requirements: [],
+          },
+          { slug: 'pdp-2', name: 'PDP', description: '', outputs: [], requirements: ['Syarat'] },
+        ],
+      },
+    ]);
+  });
+
+  it('validasi nama dan TKT skema', () => {
+    expect(
+      issuesOf({
+        ...valid,
+        schemes: [
+          { ...scheme, name: '', tkt_end: '', scopes: [{ ...scheme.scopes[0]!, name: ' ' }] },
+        ],
+      }),
+    ).toEqual({
+      'schemes.0.name': 'Nama skema wajib diisi.',
+      'schemes.0.tkt_end': 'Isi TKT awal dan akhir, atau kosongkan keduanya.',
+      'schemes.0.scopes.0.name': 'Nama ruang lingkup wajib diisi.',
+    });
+    expect(issuesOf({ ...valid, schemes: [{ ...scheme, tkt_start: '5' }] })).toEqual({
+      'schemes.0.tkt_end': 'TKT akhir tidak boleh lebih kecil dari TKT awal.',
+    });
+  });
+});

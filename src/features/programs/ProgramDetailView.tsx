@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink';
 import type { Program } from '../../lib/supabase';
+import { parseSchemes } from '../../lib/schemes';
 import { parseTimeline } from '../../lib/timeline';
 import { getTktLabel } from '../../lib/tkt';
 import { TktScale } from '../tkt/TktScale';
@@ -8,6 +9,7 @@ import { useCategories } from './api';
 import { cameFromOpenPrograms } from './navState';
 import { ApplyCard } from './ApplyCard';
 import { ProgramInfoCard } from './ProgramInfoCard';
+import { ProgramSchemes } from './ProgramSchemes';
 import { ProgramSections } from './ProgramSections';
 import { ProgramTimeline } from './ProgramTimeline';
 
@@ -45,9 +47,9 @@ function DetailBackLink({ categoryId }: { categoryId: number }) {
   );
 }
 
-function hasLeftContent(p: Program, timelineCount: number): boolean {
+function hasLeftContent(p: Program, extraCount: number): boolean {
   return (
-    timelineCount > 0 ||
+    extraCount > 0 ||
     Boolean(p.about?.trim() || p.summary?.trim()) ||
     [p.goals, p.requirements, p.outputs].some((list) => list.some((s) => s.trim()))
   );
@@ -62,7 +64,8 @@ interface ProgramDetailViewProps {
 /** Isi halaman detail program; dipakai halaman publik dan pratinjau di form admin. */
 export function ProgramDetailView({ program, preview = false }: ProgramDetailViewProps) {
   const timeline = parseTimeline(program.timeline);
-  const showLeft = hasLeftContent(program, timeline.length);
+  const schemes = parseSchemes(program.schemes);
+  const showLeft = hasLeftContent(program, timeline.length + schemes.length);
 
   return (
     <div className={detailContainer}>
@@ -87,6 +90,7 @@ export function ProgramDetailView({ program, preview = false }: ProgramDetailVie
           {showLeft ? (
             <>
               <ProgramSections program={program} />
+              <ProgramSchemes programSlug={program.slug} schemes={schemes} preview={preview} />
               <ProgramTimeline items={timeline} />
             </>
           ) : (

@@ -25,6 +25,7 @@ import {
   type ProgramFormValues,
   type ProgramPayload,
 } from './programSchema';
+import { SchemesField } from './SchemesField';
 import { TimelineField } from './TimelineField';
 
 interface ProgramFormProps {
@@ -459,6 +460,10 @@ export function ProgramForm({
             register={register}
           />
           <TimelineField control={control} register={register} errors={errors.timeline} />
+        </Section>
+
+        <Section title="Skema & ruang lingkup">
+          <SchemesField control={control} register={register} errors={errors.schemes} />
         </Section>
 
         <Section title="Informasi program">

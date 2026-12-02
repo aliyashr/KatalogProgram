@@ -4,6 +4,7 @@ import { CategoryPage } from '../pages/CategoryPage';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProgramDetailPage } from '../pages/ProgramDetailPage';
+import { ProgramScopePage } from '../pages/ProgramScopePage';
 
 /** Semua halaman admin dimuat sebagai satu chunk terpisah, hanya saat rute admin dibuka. */
 const loadAdmin = () => import('../pages/admin');
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'kategori/:slug', element: <CategoryPage /> },
       { path: 'program/:slug', element: <ProgramDetailPage /> },
+      { path: 'program/:slug/:scope', element: <ProgramScopePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

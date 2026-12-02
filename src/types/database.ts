@@ -73,6 +73,7 @@ export type Database = {
           org: string | null
           outputs: string[]
           requirements: string[]
+          schemes: Json
           slug: string
           sort_order: number
           status_override: string | null
@@ -103,6 +104,7 @@ export type Database = {
           org?: string | null
           outputs?: string[]
           requirements?: string[]
+          schemes?: Json
           slug: string
           sort_order?: number
           status_override?: string | null
@@ -133,6 +135,7 @@ export type Database = {
           org?: string | null
           outputs?: string[]
           requirements?: string[]
+          schemes?: Json
           slug?: string
           sort_order?: number
           status_override?: string | null

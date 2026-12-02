@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Program } from '../../lib/supabase';
+import { assignScopeSlugs, parseSchemes, type Scheme } from '../../lib/schemes';
 import { parseTimeline } from '../../lib/timeline';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,6 +60,39 @@ export const programFormSchema = z
         date: z.string().refine(isValidIsoDate, 'Tanggal wajib diisi.'),
       }),
     ),
+    schemes: z.array(
+      z
+        .object({
+          name: z.string().trim().min(1, 'Nama skema wajib diisi.'),
+          tkt_start: z.string().regex(/^[1-9]?$/),
+          tkt_end: z.string().regex(/^[1-9]?$/),
+          scopes: z.array(
+            z.object({
+              /** Kosong untuk ruang lingkup baru; dibuat dari nama saat disimpan. */
+              slug: z.string(),
+              name: z.string().trim().min(1, 'Nama ruang lingkup wajib diisi.'),
+              description: z.string(),
+              outputs: z.string(),
+              requirements: z.string(),
+            }),
+          ),
+        })
+        .superRefine((s, ctx) => {
+          if ((s.tkt_start === '') !== (s.tkt_end === '')) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [s.tkt_start === '' ? 'tkt_start' : 'tkt_end'],
+              message: 'Isi TKT awal dan akhir, atau kosongkan keduanya.',
+            });
+          } else if (s.tkt_start !== '' && Number(s.tkt_start) > Number(s.tkt_end)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['tkt_end'],
+              message: 'TKT akhir tidak boleh lebih kecil dari TKT awal.',
+            });
+          }
+        }),
+    ),
     apply_url: optionalUrl,
     guide_url: optionalUrl,
     is_published: z.boolean(),
@@ -93,14 +127,17 @@ export const programFormSchema = z
 
 export type ProgramFormValues = z.infer<typeof programFormSchema>;
 export type ListFieldName = 'goals' | 'requirements' | 'outputs';
+export type SchemeFormValues = ProgramFormValues['schemes'][number];
+export type ScopeFormValues = SchemeFormValues['scopes'][number];
 
 /** Kolom yang ditulis form (tanpa slug & kolom yang diisi database). */
 export type ProgramPayload = Omit<
   Program,
   // org & funding_detail tidak lagi dikelola form; nilai lama di DB dibiarkan.
-  'id' | 'slug' | 'created_at' | 'updated_at' | 'timeline' | 'org' | 'funding_detail'
+  'id' | 'slug' | 'created_at' | 'updated_at' | 'timeline' | 'org' | 'funding_detail' | 'schemes'
 > & {
   timeline: { label: string; date: string }[];
+  schemes: Scheme[];
 };
 
 export const EMPTY_PROGRAM_FORM: ProgramFormValues = {
@@ -122,6 +159,7 @@ export const EMPTY_PROGRAM_FORM: ProgramFormValues = {
   requirements: '',
   outputs: '',
   timeline: [],
+  schemes: [],
   apply_url: '',
   guide_url: '',
   is_published: false,
@@ -154,6 +192,18 @@ export function toFormValues(p: Program): ProgramFormValues {
     requirements: toLines(p.requirements),
     outputs: toLines(p.outputs),
     timeline: parseTimeline(p.timeline),
+    schemes: parseSchemes(p.schemes).map((s) => ({
+      name: s.name,
+      tkt_start: s.tkt_start === null ? '' : String(s.tkt_start),
+      tkt_end: s.tkt_end === null ? '' : String(s.tkt_end),
+      scopes: s.scopes.map((x) => ({
+        slug: x.slug,
+        name: x.name,
+        description: x.description,
+        outputs: toLines(x.outputs),
+        requirements: toLines(x.requirements),
+      })),
+    })),
     apply_url: p.apply_url ?? '',
     guide_url: p.guide_url ?? '',
     is_published: p.is_published,
@@ -177,6 +227,32 @@ export const list = (text: string): string[] =>
     )
     .filter(Boolean);
 const level = (v: string): number | null => (/^[1-9]$/.test(v) ? Number(v) : null);
+
+/** Skema di form → kolom `schemes`. Ruang lingkup baru mendapat slug unik dari namanya. */
+function toSchemes(schemes: ProgramFormValues['schemes']): Scheme[] {
+  const trimmed = schemes.map((s) => ({
+    ...s,
+    scopes: s.scopes.map((x) => ({ ...x, name: x.name.trim(), slug: x.slug.trim() })),
+  }));
+  const slugs = assignScopeSlugs(trimmed);
+  return trimmed.map((s, i) => {
+    const start = level(s.tkt_start);
+    const end = level(s.tkt_end);
+    const tktOk = start !== null && end !== null && start <= end;
+    return {
+      name: s.name.trim(),
+      tkt_start: tktOk ? start : null,
+      tkt_end: tktOk ? end : null,
+      scopes: s.scopes.map((x, j) => ({
+        slug: slugs[i]?.[j] ?? '',
+        name: x.name.trim(),
+        description: x.description.trim(),
+        outputs: list(x.outputs),
+        requirements: list(x.requirements),
+      })),
+    };
+  });
+}
 
 /**
  * Nilai form → kolom DB. Teks kosong → NULL, butir daftar kosong dibuang,
@@ -209,6 +285,7 @@ export function toProgramPayload(v: ProgramFormValues): ProgramPayload {
       .map((t) => ({ label: t.label.trim(), date: t.date }))
       .filter((t) => t.label && t.date)
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+    schemes: toSchemes(v.schemes),
     apply_url: text(v.apply_url),
     guide_url: text(v.guide_url),
     is_published: v.is_published,

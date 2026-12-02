@@ -68,7 +68,10 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   permintaan pemilik produk.) Latar dasar putih polos #FFFFFF; halaman admin tanpa motif.
   Layout & header publik jangan diberi `bg-white` penuh agar motif terlihat.
 - Tanpa ikon panah di tombol/baris yang bisa diklik. Tombol kembali selalu memakai
-  `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`).
+  `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`). Pengecualian atas
+  permintaan pemilik produk: daftar Skema di halaman detail memakai pil "Lihat ruang lingkup"
+  + chevron (biru lembut `tkt.range`, navy saat terbuka) dan baris ruang lingkup berlatar
+  `#F4F5F7` dengan teks "Lihat detail" agar jelas bisa dibuka / diklik.
 - Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
   sendiri: Program, Lihat situs, email akun, Keluar.
 - Gaya admin mengikuti halaman publik: pil "Admin" navy (teks gold) di samping logo; kartu
@@ -104,6 +107,11 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   kolomnya dibiarkan di DB dan tidak ditampilkan di publik.
 - Slug program tidak diisi admin: dibuat otomatis dari judul saat program dibuat (`-2`, `-3`, …
   bila sudah dipakai) dan tidak berubah saat judul diedit, agar tautan lama tetap berlaku.
+- Skema & ruang lingkup (opsional, kolom jsonb `programs.schemes`, `lib/schemes.ts`): program
+  punya skema (nama, TKT opsional; tanpa deskripsi) berisi ruang lingkup (deskripsi, luaran,
+  persyaratan). Halaman detail menampilkan bagian "Skema" (buka-tutup); tiap ruang lingkup punya
+  halaman `/program/:slug/:scope` tanpa Tujuan & Timeline. Slug ruang lingkup dibuat dari nama
+  saat disimpan (unik per program) dan tidak berubah setelahnya.
 - Istilah status konsisten di seluruh UI: "Dibuka", "Akan Dibuka", "Ditutup".
 - Tombol "Buat Pengajuan" membuka `apply_url` eksternal di tab baru; hanya aktif saat status Dibuka.
 - Semua copy UI berbahasa Indonesia.
@@ -136,12 +144,12 @@ src/
   features/
     categories/ CategoryCard, api.ts
     programs/   OpenProgramsButton, OpenProgramsModal, ProgramModal, ProgramSections,
-                ProgramTimeline, ApplyCard, ProgramInfoCard, api.ts
+                ProgramTimeline, ProgramSchemes, ApplyCard, ProgramInfoCard, api.ts
     tkt/        TktMap, TktHeader, TktTable, ProgramRow, TktCells, TktScale
     auth/       RequireAdmin
-    admin/      ProgramCardList, ProgramForm, ListField, TimelineField, GuideUpload
-  lib/        supabase.ts, status.ts, tkt.ts, date.ts
+    admin/      ProgramCardList, ProgramForm, ListField, TimelineField, SchemesField, GuideUpload
+  lib/        supabase.ts, status.ts, tkt.ts, date.ts, schemes.ts
   hooks/      useModalParam.ts
-  pages/      HomePage, CategoryPage, ProgramDetailPage, NotFound, admin/*
+  pages/      HomePage, CategoryPage, ProgramDetailPage, ProgramScopePage, NotFound, admin/*
 ```
 Jika perlu menyimpang dari struktur ini, jelaskan alasannya di rencana (Plan Mode) sebelum mengerjakan.

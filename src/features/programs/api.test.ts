@@ -37,6 +37,7 @@ const prog = (over: Partial<Program>): Program => ({
   apply_url: null,
   guide_url: null,
   timeline: [],
+  schemes: [],
   is_published: true,
   sort_order: 0,
   created_at: '2026-01-01T00:00:00Z',

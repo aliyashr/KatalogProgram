@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
 import { routes } from '../app/routes';
 import { ROUTER_FUTURE_FLAGS } from '../app/routerFlags';
@@ -36,6 +37,7 @@ const full: Program = {
   status_override: null,
   apply_url: 'https://bima.example.go.id/',
   guide_url: null,
+  schemes: [],
   timeline: [
     { label: 'Penutupan Pendaftaran', date: '2099-12-31' },
     { label: 'Pembukaan Pendaftaran', date: '2000-01-01' },
@@ -64,7 +66,38 @@ const sparse: Program = {
   timeline: [],
 };
 
-const programs = [full, sparse];
+const withSchemes: Program = {
+  ...sparse,
+  id: 'p3',
+  slug: 'bima-penelitian',
+  title: 'BIMA Penelitian',
+  schemes: [
+    {
+      name: 'Skema Penelitian Dasar',
+      tkt_start: 1,
+      tkt_end: 3,
+      scopes: [
+        {
+          slug: 'pdp',
+          name: 'Penelitian Dosen Pemula (PDP)',
+          description: 'Untuk peneliti pemula.',
+          outputs: ['Satu artikel jurnal SINTA 1–4', 'Dana maksimal Rp50.000.000'],
+          requirements: ['Anggota pengusul minimal 2 orang'],
+        },
+        {
+          slug: 'pkpt',
+          name: 'Penelitian Kerja Sama antar PT',
+          description: '',
+          outputs: [],
+          requirements: [],
+        },
+      ],
+    },
+    { name: 'Skema Penelitian Terapan', tkt_start: 4, tkt_end: 6, scopes: [] },
+  ],
+};
+
+const programs = [full, sparse, withSchemes];
 
 const ok = <T,>(data: T) => ({
   data,
@@ -149,6 +182,54 @@ describe('ProgramDetailPage', () => {
 
   it('slug tidak ada atau tidak terbit → 404', () => {
     renderAt('/program/tidak-ada');
+    expect(screen.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
+  });
+
+  it('skema: panah membuka ruang lingkup, klik ruang lingkup → halaman sendiri', async () => {
+    const user = userEvent.setup();
+    renderAt('/program/bima-penelitian');
+
+    expect(screen.getByRole('heading', { name: 'Skema' })).toBeInTheDocument();
+    const dasar = screen.getByRole('button', { name: /Skema Penelitian Dasar/ });
+    expect(dasar).toHaveAttribute('aria-expanded', 'false');
+    expect(dasar).toHaveTextContent('TKT 1–3 · 2 ruang lingkup');
+    expect(screen.getByRole('button', { name: /Skema Penelitian Terapan/ })).toBeDisabled();
+    expect(screen.queryByRole('link', { name: /PDP/ })).not.toBeInTheDocument();
+
+    await user.click(dasar);
+    expect(dasar).toHaveAttribute('aria-expanded', 'true');
+    const scopes = screen.getByRole('list', { name: 'Ruang lingkup Skema Penelitian Dasar' });
+    const pdp = within(scopes).getByRole('link', { name: 'Penelitian Dosen Pemula (PDP)' });
+    expect(pdp).toHaveAttribute('href', '/program/bima-penelitian/pdp');
+
+    await user.click(pdp);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Penelitian Dosen Pemula (PDP)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Skema Penelitian Dasar · TKT 1–3')).toBeInTheDocument();
+    for (const name of ['Deskripsi', 'Luaran', 'Persyaratan']) {
+      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText('Dana maksimal Rp50.000.000')).toBeInTheDocument();
+    for (const name of ['Tujuan', 'Timeline']) {
+      expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument();
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Kembali ke BIMA Penelitian' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'BIMA Penelitian' })).toBeInTheDocument();
+  });
+
+  it('ruang lingkup dibuka langsung: kembali menuju detail program; kosong → pesan', () => {
+    renderAt('/program/bima-penelitian/pkpt');
+    expect(screen.getByRole('link', { name: 'Kembali ke BIMA Penelitian' })).toHaveAttribute(
+      'href',
+      '/program/bima-penelitian',
+    );
+    expect(screen.getByText('Informasi rinci ruang lingkup belum tersedia.')).toBeInTheDocument();
+  });
+
+  it('ruang lingkup tidak dikenal → 404', () => {
+    renderAt('/program/bima-penelitian/tidak-ada');
     expect(screen.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument();
   });
 });

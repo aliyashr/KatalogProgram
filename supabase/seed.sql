@@ -373,3 +373,69 @@ on conflict (slug) do update set
   timeline       = excluded.timeline,
   is_published   = excluded.is_published,
   sort_order     = excluded.sort_order;
+
+-- -----------------------------------------------------------------------------
+-- 5. Skema & ruang lingkup BIMA Penelitian Tahun 2026
+--    Sumber: Panduan Penelitian dan Pengabdian kepada Masyarakat Tahun 2026 (DPPM).
+--    Rincian baru diisi untuk PDP-Afirmasi dan PDP; ruang lingkup lain menunggu dilengkapi admin.
+--    TKT program diisi 1–6 (gabungan Skema Dasar 1–3 dan Terapan 4–6) hanya bila masih kosong.
+-- -----------------------------------------------------------------------------
+update public.programs
+set
+  tkt_start = coalesce(tkt_start, 1),
+  tkt_end   = coalesce(tkt_end, 6),
+  schemes   = $json$[
+    {
+      "name": "Skema Penelitian Dasar",
+      "tkt_start": 1,
+      "tkt_end": 3,
+      "scopes": [
+        {
+          "slug": "pdp-afirmasi",
+          "name": "Penelitian Dosen Pemula Afirmasi (PDP-Afirmasi)",
+          "description": "Penelitian Dosen Pemula Afirmasi adalah skema penelitian khusus untuk para dosen pemula yang belum pernah mendapatkan pendanaan penelitian dari DPPM Ditjen Risbang dan berasal dari perguruan tinggi yang berada di luar wilayah Jawa, Bali, dan Sulawesi Selatan. Skema ini bertujuan untuk membuka kesempatan yang lebih luas kepada para dosen pemula di wilayah sasaran untuk dapat meningkatkan kapasitasnya dalam melaksanakan penelitian.",
+          "outputs": [
+            "Luaran wajib berupa satu artikel di jurnal bereputasi nasional (terakreditasi SINTA 1 sampai SINTA 6)",
+            "Besaran dana penelitian maksimal Rp30.000.000",
+            "Jangka waktu penelitian 1 tahun"
+          ],
+          "requirements": [
+            "Ketua dan anggota pengusul memiliki jabatan fungsional maksimal lektor, memiliki ID SINTA, dan berasal dari perguruan tinggi klaster pratama dan binaan",
+            "Ketua pengusul berasal dari semua provinsi di luar Jawa, Bali, dan Sulawesi Selatan",
+            "Ketua dan anggota pengusul belum pernah menerima pendanaan dari DPPM Ditjen Risbang (atau nama satker pengelola program sebelumnya)",
+            "Anggota pengusul 1–2 orang"
+          ]
+        },
+        {
+          "slug": "pdp",
+          "name": "Penelitian Dosen Pemula (PDP)",
+          "description": "Penelitian Dosen Pemula dimaksudkan agar para peneliti pemula dapat meningkatkan kemampuan dalam melaksanakan penelitian.",
+          "outputs": [
+            "Luaran wajib berupa satu artikel di jurnal bereputasi nasional (terakreditasi SINTA 1 sampai SINTA 4) atau satu artikel di jurnal bereputasi internasional",
+            "Besaran dana penelitian maksimal Rp50.000.000",
+            "Jangka waktu penelitian 1 (satu) tahun"
+          ],
+          "requirements": [
+            "Ketua pengusul dan anggota memiliki jabatan fungsional maksimal lektor yang berasal dari perguruan tinggi klaster madya, pratama, binaan, utama, dan mandiri, serta memiliki SINTA Score Overall maksimal 299 untuk bidang saintek dan 99 untuk bidang soshum dan seni",
+            "Anggota pengusul minimal 2 orang",
+            "Dosen yang sudah mendapatkan pendanaan PDP sebanyak 2 (dua) kali sebagai ketua tidak dapat mengusulkan skema ini"
+          ]
+        },
+        { "slug": "ptm", "name": "Penelitian Pascasarjana – Penelitian Tesis Magister (PTM)", "description": "", "outputs": [], "requirements": [] },
+        { "slug": "pdd", "name": "Penelitian Pascasarjana – Penelitian Disertasi Doktor (PDD)", "description": "", "outputs": [], "requirements": [] },
+        { "slug": "pmdsu", "name": "Program Magister menuju Doktor Sarjana Unggul (PMDSU)", "description": "", "outputs": [], "requirements": [] },
+        { "slug": "penelitian-fundamental", "name": "Penelitian Fundamental", "description": "", "outputs": [], "requirements": [] },
+        { "slug": "pkpt", "name": "Penelitian Kerja Sama antar Perguruan Tinggi (PKPT)", "description": "", "outputs": [], "requirements": [] }
+      ]
+    },
+    {
+      "name": "Skema Penelitian Terapan",
+      "tkt_start": 4,
+      "tkt_end": 6,
+      "scopes": [
+        { "slug": "terapan-luaran-prototipe", "name": "Penelitian Terapan Luaran Prototipe", "description": "", "outputs": [], "requirements": [] },
+        { "slug": "terapan-luaran-model", "name": "Penelitian Terapan Luaran Model", "description": "", "outputs": [], "requirements": [] }
+      ]
+    }
+  ]$json$::jsonb
+where slug = 'bima-penelitian-2026';
