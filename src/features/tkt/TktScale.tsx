@@ -1,5 +1,4 @@
 import {
-  getTktGroupKey,
   getTktGroups,
   getTktLabel,
   hasTkt,
@@ -73,9 +72,7 @@ function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>)
             key={n}
             aria-hidden="true"
             className={`flex h-11 items-center justify-center rounded-lg text-base font-semibold sm:h-14 sm:text-xl lg:text-2xl ${
-              isInRange(n, program)
-                ? 'bg-navy-900 text-white'
-                : TKT_INACTIVE_CLASS[getTktGroupKey(n)]
+              isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS
             }`}
           >
             {n}
@@ -87,7 +84,7 @@ function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>)
   );
 }
 
-/** Skala 9 sel TKT: navy bila dalam rentang program, rona kelompok bila tidak. */
+/** Skala 9 sel TKT: navy bila dalam rentang program, abu netral bila tidak. */
 export function TktScale({ program, size = 'sm', className = '' }: TktScaleProps) {
   if (size === 'xs') return <TktMiniBar program={program} className={className} />;
   if (size === 'lg') return <TktScaleLarge program={program} className={className} />;
@@ -106,7 +103,7 @@ export function TktScale({ program, size = 'sm', className = '' }: TktScaleProps
           key={n}
           aria-hidden="true"
           className={`flex ${height} items-center justify-center rounded-md font-semibold ${
-            isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS[getTktGroupKey(n)]
+            isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS
           }`}
         >
           {n}

@@ -93,7 +93,7 @@ function renderAt(path: string) {
 }
 
 describe('CategoryPage', () => {
-  it('menampilkan judul, header peta TKT, dan satu tombol per program dengan pita status', () => {
+  it('menampilkan judul, header peta TKT, dan kartu mobile per program dengan status & TKT', () => {
     renderAt('/kategori/riset-hulu');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Riset Hulu' })).toBeInTheDocument();
@@ -117,11 +117,37 @@ describe('CategoryPage', () => {
     expect(rows[2]).toHaveAccessibleName(/PUI-PT.*Ditutup/);
   });
 
+  it('tabel desktop: header kelompok & 1–9, satu baris per program, sel dalam rentang = Ya', () => {
+    renderAt('/kategori/riset-hulu');
+    const table = screen.getByRole('table');
+    for (const label of ['Riset Fundamental', 'Riset Terapan', 'Pengembangan Produk']) {
+      expect(within(table).getByRole('columnheader', { name: label })).toBeInTheDocument();
+    }
+    expect(within(table).getByRole('columnheader', { name: 'TKT 9' })).toBeInTheDocument();
+
+    const row = within(table).getByRole('row', { name: /Penelitian Reguler BIMA/ });
+    expect(row).toHaveTextContent('TKT 1–4');
+    const cells = within(row).getAllByRole('cell');
+    expect(cells.map((c) => c.textContent)).toEqual([
+      'Ya',
+      'Ya',
+      'Ya',
+      'Ya',
+      'Tidak',
+      'Tidak',
+      'Tidak',
+      'Tidak',
+      'Tidak',
+    ]);
+  });
+
   it('klik baris membuka popup; Detail menuju halaman detail; Back browser menutup popup', async () => {
     const user = userEvent.setup();
     const router = renderAt('/kategori/riset-hulu');
 
-    await user.click(screen.getByRole('button', { name: /Penelitian Reguler BIMA/ }));
+    await user.click(
+      within(screen.getByRole('table')).getByRole('button', { name: 'Penelitian Reguler BIMA' }),
+    );
     expect(router.state.location.search).toBe('?program=penelitian-reguler');
     const dialog = screen.getByRole('dialog', { name: 'Penelitian Reguler BIMA' });
     expect(within(dialog).getByRole('link', { name: 'Detail' })).toHaveAttribute(

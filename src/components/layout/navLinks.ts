@@ -6,10 +6,10 @@ export interface NavItem {
   active?: boolean;
 }
 
-// TODO: isi URL tujuan untuk tiga menu pertama setelah halaman/situsnya tersedia.
+// Tiga menu pertama mengarah ke halaman lain di situs Risbang (dibuka di tab yang sama).
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Peta Sebaran Riset', href: '#' },
-  { label: 'Permasalahan', href: '#' },
-  { label: 'Rumusan Masalah', href: '#' },
+  { label: 'Peta Sebaran Riset', href: 'https://risbang.kemdiktisaintek.go.id/peta/index.html' },
+  { label: 'Permasalahan', href: 'https://risbang.kemdiktisaintek.go.id/peta/permasalahan.html' },
+  { label: 'Rumusan Masalah', href: 'https://risbang.kemdiktisaintek.go.id/rumusan-masalah.html' },
   { label: 'Program', href: '/', internal: true, active: true },
 ];

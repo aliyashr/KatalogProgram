@@ -85,30 +85,24 @@ describe('HomePage', () => {
     );
   });
 
-  it('alur beranda → daftar → program → kembali → tutup, tersimpan di URL', async () => {
+  it('popup pendaftaran langsung berisi kartu ringkasan program, lalu tutup', async () => {
     const user = userEvent.setup();
     const router = renderAt('/');
 
     await user.click(screen.getByRole('button', { name: /Pendaftaran sedang dibuka/ }));
     const list = screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' });
     expect(router.state.location.search).toBe('?daftar=dibuka');
-    expect(within(list).getByRole('heading', { name: 'Riset Hulu' })).toBeInTheDocument();
-    const row = within(list).getByRole('button', { name: /Program A/ });
-    expect(row).toHaveTextContent('TKT 1–2');
-    expect(row).toHaveTextContent('Ditutup 15 Des 2099');
 
-    await user.click(row);
-    const detail = screen.getByRole('dialog', { name: 'Program A' });
-    expect(router.state.location.search).toBe('?daftar=dibuka&program=program-a');
-    expect(within(detail).getByText('Tujuan satu')).toBeInTheDocument();
-    expect(within(detail).getByRole('link', { name: 'Detail' })).toHaveAttribute(
+    const card = within(list).getByRole('article', { name: 'Program A' });
+    expect(card).toHaveTextContent('Riset Hulu');
+    expect(card).toHaveTextContent('Dibuka s.d. 15 Desember 2099');
+    expect(card).toHaveTextContent('Ringkasan program A.');
+    expect(card).toHaveTextContent('TKT 1–2');
+    expect(within(card).getByText('Tujuan satu')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Detail Program A' })).toHaveAttribute(
       'href',
       '/program/program-a',
     );
-
-    await user.click(within(detail).getByRole('button', { name: 'Kembali ke daftar' }));
-    expect(screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' })).toBeInTheDocument();
-    expect(router.state.location.search).toBe('?daftar=dibuka');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

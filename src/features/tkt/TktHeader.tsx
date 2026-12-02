@@ -1,43 +1,20 @@
-import { TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
-import { TKT_MAP_COLUMNS, TKT_NINE_COLUMNS } from './tktStyles';
+import { TktCheck } from './TktCells';
 
 const TKT_MAP_TITLE = 'Pemetaan Eligibilitas Tingkat Kesiapterapan Teknologi (TKT)';
 
-/**
- * Judul peta + label kelompok + angka 1–9, memakai grid yang sama dengan baris
- * sehingga tiap label kelompok tepat di atas kolom 1–3, 4–6, 7–9.
- */
+/** Judul peta + keterangan arti sel bercentang. */
 export function TktHeader({ titleId }: { titleId: string }) {
   return (
-    <div className={TKT_MAP_COLUMNS}>
-      <div className="hidden md:block" />
-      <div>
-        <h2
-          id={titleId}
-          className="text-base font-bold text-navy-900 md:text-center md:text-sm lg:text-base"
-        >
-          {TKT_MAP_TITLE}
-        </h2>
-        <div aria-hidden="true" className="hidden md:block">
-          <div className={`${TKT_NINE_COLUMNS} mt-3`}>
-            {TKT_GROUPS.map((g) => (
-              <span
-                key={g.key}
-                className="col-span-3 text-center text-xs text-neutral-500 lg:text-sm"
-              >
-                {g.label}
-              </span>
-            ))}
-          </div>
-          <div className={`${TKT_NINE_COLUMNS} mt-1`}>
-            {TKT_LEVELS.map((n) => (
-              <span key={n} className="text-center text-xl font-bold text-navy-900 lg:text-2xl">
-                {n}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <h2 id={titleId} className="text-base font-bold text-navy-900 lg:text-lg">
+        {TKT_MAP_TITLE}
+      </h2>
+      <p className="flex items-center gap-2 text-sm text-neutral-500">
+        <span className="inline-flex h-8 w-12 items-center justify-center rounded-full bg-tkt-range">
+          <TktCheck className="h-5 w-5 [&>svg]:h-3 [&>svg]:w-3" />
+        </span>
+        TKT yang dapat diajukan
+      </p>
     </div>
   );
 }

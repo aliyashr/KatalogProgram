@@ -11,7 +11,8 @@ import { ProgramTimeline } from './ProgramTimeline';
 
 export const detailContainer =
   'mx-auto w-full max-w-page px-4 pb-16 sm:px-8 lg:px-12 lg:pb-24 2xl:px-[70px]';
-export const detailCard = 'rounded-2xl border border-neutral-200 bg-white p-5 sm:p-7 lg:p-8';
+export const detailCard =
+  'rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel sm:p-7 lg:p-8';
 
 function CategoryBackLink({ categoryId }: { categoryId: number }) {
   const { data: categories } = useCategories();
@@ -59,7 +60,7 @@ export function ProgramDetailView({ program, preview = false }: ProgramDetailVie
       </section>
 
       <div
-        className={`${detailCard} mt-5 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:gap-12`}
+        className={`${detailCard} mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] lg:gap-12`}
       >
         {/* Di mobile kartu aksi tampil lebih dulu; kolom konten tidak punya elemen fokus, jadi urutan fokus tetap wajar. */}
         <div className="min-w-0 space-y-10">
@@ -73,8 +74,8 @@ export function ProgramDetailView({ program, preview = false }: ProgramDetailVie
           )}
         </div>
         <aside className="order-first space-y-5 lg:order-none">
-          <ApplyCard program={program} />
           <ProgramInfoCard program={program} />
+          <ApplyCard program={program} />
         </aside>
       </div>
     </div>

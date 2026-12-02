@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import { OpenProgramsModal } from '../../features/programs/OpenProgramsModal';
 import { ProgramModal } from '../../features/programs/ProgramModal';
 import { useModalParam } from '../../hooks/useModalParam';
+import { DitjenMotif } from './DitjenMotif';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
@@ -20,19 +21,15 @@ function UrlModals() {
     );
   }
   if (modal.daftar === 'dibuka') {
-    return (
-      <OpenProgramsModal
-        onClose={modal.closeAll}
-        onSelect={(slug) => modal.open('program', slug)}
-      />
-    );
+    return <OpenProgramsModal onClose={modal.closeAll} />;
   }
   return null;
 }
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative isolate flex min-h-screen flex-col">
+      <DitjenMotif />
       <SiteHeader />
       <main id="konten" className="flex-1">
         <Outlet />

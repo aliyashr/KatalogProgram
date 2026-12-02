@@ -1,17 +1,14 @@
+import type { ReactNode } from 'react';
 import type { Program } from '../../lib/supabase';
-
-/** Label tampilan penyelenggara (kolom `org` menyimpan kode). */
-const ORG_LABEL: Record<string, string> = {
-  risbang: 'Risbang',
-  brin: 'BRIN',
-};
+import { BuildingIcon, ChannelIcon, ClockIcon, FundingIcon } from './infoIcons';
 
 type InfoProgram = Pick<
   Program,
-  'org' | 'unit' | 'funding_source' | 'funding_detail' | 'duration' | 'channel'
+  'unit' | 'funding_source' | 'funding_detail' | 'duration' | 'channel'
 >;
 
 interface Row {
+  icon: ReactNode;
   term: string;
   value: string;
   detail?: string;
@@ -23,27 +20,26 @@ function clean(value: string | null): string | null {
 }
 
 function getInfoRows(p: InfoProgram): Row[] {
-  const org = clean(p.org);
   const funding = clean(p.funding_source);
   const fundingDetail = clean(p.funding_detail);
   const rows: Row[] = [];
-  const add = (term: string, value: string | null, detail?: string) => {
-    if (value) rows.push({ term, value, detail });
+  const add = (icon: ReactNode, term: string, value: string | null, detail?: string) => {
+    if (value) rows.push({ icon, term, value, detail });
   };
 
-  add('Penyelenggara', org && (ORG_LABEL[org] ?? org));
-  add('Unit Pengelola', clean(p.unit));
+  add(<BuildingIcon />, 'Unit pengelola', clean(p.unit));
   add(
-    'Sumber Pendanaan',
+    <FundingIcon />,
+    'Pendanaan',
     funding ?? fundingDetail,
     funding && fundingDetail && fundingDetail !== funding ? fundingDetail : undefined,
   );
-  add('Durasi', clean(p.duration));
-  add('Kanal Pengajuan', clean(p.channel));
+  add(<ClockIcon />, 'Durasi', clean(p.duration));
+  add(<ChannelIcon />, 'Kanal usulan', clean(p.channel));
   return rows;
 }
 
-/** Kartu info ringkas di kolom kanan. Baris kosong disembunyikan; kartu tidak dirender bila semua kosong. */
+/** Kartu info ringkas di kolom kanan (ikon + label + nilai). Baris kosong disembunyikan; kartu tidak dirender bila semua kosong. */
 export function ProgramInfoCard({
   program,
   className = '',
@@ -57,14 +53,19 @@ export function ProgramInfoCard({
   return (
     <section
       aria-label="Informasi program"
-      className={`rounded-2xl border border-neutral-200 bg-white p-6 sm:p-7 ${className}`}
+      className={`rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 ${className}`}
     >
       <dl className="space-y-4">
         {rows.map((row) => (
-          <div key={row.term}>
-            <dt className="text-sm text-neutral-500 sm:text-base">{row.term}</dt>
-            <dd className="mt-0.5 text-base font-semibold text-navy-900 sm:text-lg">{row.value}</dd>
-            {row.detail && <dd className="mt-0.5 text-sm text-neutral-500">{row.detail}</dd>}
+          <div key={row.term} className="flex gap-3">
+            <span className="mt-0.5 text-neutral-500">{row.icon}</span>
+            <div className="min-w-0">
+              <dt className="text-sm text-neutral-500">{row.term}</dt>
+              <dd className="mt-0.5 text-base font-semibold leading-snug text-navy-900">
+                {row.value}
+              </dd>
+              {row.detail && <dd className="mt-0.5 text-sm text-neutral-500">{row.detail}</dd>}
+            </div>
           </div>
         ))}
       </dl>

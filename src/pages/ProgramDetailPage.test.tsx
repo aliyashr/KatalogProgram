@@ -111,10 +111,11 @@ describe('ProgramDetailPage', () => {
     expect(steps[1]).toHaveTextContent('(akan datang)');
 
     const info = screen.getByRole('region', { name: 'Informasi program' });
-    expect(within(info).getByText('Risbang')).toBeInTheDocument();
+    expect(within(info).getByText('DPPM')).toBeInTheDocument();
+    expect(within(info).queryByText('Penyelenggara')).not.toBeInTheDocument();
     expect(within(info).getByText('Kontrak 3 Tahun')).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /\+ Buat Pengajuan/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Buat Pengajuan/ })).toHaveAttribute(
       'href',
       full.apply_url,
     );
@@ -139,10 +140,10 @@ describe('ProgramDetailPage', () => {
     }
 
     const info = screen.getByRole('region', { name: 'Informasi program' });
-    expect(within(info).queryByText('Unit Pengelola')).not.toBeInTheDocument();
+    expect(within(info).queryByText('Unit pengelola')).not.toBeInTheDocument();
     expect(within(info).queryByText('Durasi')).not.toBeInTheDocument();
-    expect(within(info).queryByText('Kanal Pengajuan')).not.toBeInTheDocument();
-    expect(within(info).getByText('Sumber Pendanaan')).toBeInTheDocument();
+    expect(within(info).queryByText('Kanal usulan')).not.toBeInTheDocument();
+    expect(within(info).getByText('Pendanaan')).toBeInTheDocument();
   });
 
   it('slug tidak ada atau tidak terbit → 404', () => {

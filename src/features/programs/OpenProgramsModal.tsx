@@ -1,95 +1,110 @@
 import { useId } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { buttonClass } from '../../components/ui/buttonStyles';
 import { CloseButton } from '../../components/ui/CloseButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { formatDaysLeft, getClosingLabel, getDaysUntilClose } from '../../lib/status';
-import type { Program } from '../../lib/supabase';
-import { getTktLabel } from '../../lib/tkt';
-import { TktScale } from '../tkt/TktScale';
+import { formatDaysLeft, getDaysUntilClose } from '../../lib/status';
+import type { Category, Program } from '../../lib/supabase';
 import { useOpenPrograms } from './api';
+import { ProgramPreview } from './ProgramPreview';
 
 interface OpenProgramsModalProps {
   onClose: () => void;
-  onSelect: (slug: string) => void;
 }
 
 /** Sisa hari ≤ angka ini ditandai mendesak. */
 const URGENT_DAYS = 7;
 
-/** Kolom: nama | TKT | penutupan. Di mobile nama di baris pertama. */
-const ROW_GRID =
-  'grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_9.5rem] sm:gap-x-6';
+/** Lebar kartu: hampir selebar layar di mobile agar kartu berikutnya mengintip. */
+const CARD_WIDTH = 'w-[82vw] max-w-[380px] shrink-0 snap-start sm:w-[360px]';
 
-function ClosingCell({ program }: { program: Program }) {
+const ROW = 'flex gap-4 overflow-x-auto overscroll-x-contain px-5 py-5 sm:gap-5 sm:px-7';
+
+function DaysLeft({ program }: { program: Program }) {
   const days = getDaysUntilClose(program);
-  if (program.is_always_open) {
-    return <span className="text-sm font-medium text-status-open">Sepanjang tahun</span>;
-  }
-  const urgent = days !== null && days <= URGENT_DAYS;
-  return (
-    <span className="flex flex-col text-sm leading-tight">
-      <span className="text-navy-900">{getClosingLabel(program)}</span>
-      {days !== null && (
-        <span className={urgent ? 'font-medium text-status-closed' : 'text-neutral-500'}>
-          {formatDaysLeft(days)}
-        </span>
-      )}
-    </span>
-  );
+  if (days === null || days > URGENT_DAYS) return null;
+  return <span className="text-xs font-medium text-status-closed">{formatDaysLeft(days)}</span>;
 }
 
-function ProgramRow({ program, onSelect }: { program: Program; onSelect: (slug: string) => void }) {
+function ProgramCard({ program, category }: { program: Program; category: Category }) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(program.slug)}
-      className={`${ROW_GRID} group w-full px-5 py-3.5 text-left transition-colors hover:bg-neutral-100 focus-visible:bg-neutral-100 sm:px-7`}
+    <article
+      aria-labelledby={`open-${program.slug}`}
+      className={`${CARD_WIDTH} flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6`}
     >
-      <span className="col-span-2 font-medium leading-snug text-navy-900 sm:col-span-1">
-        {program.title}
-      </span>
-      <span className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-navy-700">{getTktLabel(program)}</span>
-        <TktScale program={program} size="xs" className="w-[5.5rem]" />
-      </span>
-      <ClosingCell program={program} />
-    </button>
+      <p className="mb-1 text-xs font-medium text-neutral-500">{category.name}</p>
+      <ProgramPreview
+        program={program}
+        titleId={`open-${program.slug}`}
+        variant="card"
+        statusNote={<DaysLeft program={program} />}
+      />
+      <div className="mt-auto pt-6">
+        <Link
+          to={`/program/${program.slug}`}
+          aria-label={`Detail ${program.title}`}
+          className={buttonClass('primary', 'w-full')}
+        >
+          Detail
+        </Link>
+      </div>
+    </article>
   );
 }
 
-function LoadingRows() {
+function LoadingCards() {
   return (
-    <div role="status" aria-label="Memuat daftar program" className="space-y-5 px-5 py-5 sm:px-7">
-      {[0, 1].map((g) => (
-        <div key={g} className="space-y-3">
-          <Skeleton className="h-4 w-28 rounded" />
-          {[0, 1].map((r) => (
-            <Skeleton key={r} className="h-10 w-full rounded-lg" />
-          ))}
+    <div role="status" aria-label="Memuat daftar program" className={`${ROW} overflow-hidden`}>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={`${CARD_WIDTH} space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6`}
+        >
+          <Skeleton className="h-3 w-20 rounded" />
+          <Skeleton className="h-6 w-3/4 rounded-lg" />
+          <Skeleton className="h-5 w-32 rounded-full" />
+          <Skeleton className="h-4 w-full rounded" />
+          <Skeleton className="h-4 w-5/6 rounded" />
+          <Skeleton className="h-7 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
         </div>
       ))}
     </div>
   );
 }
 
-/** Popup daftar program yang sedang dibuka, dikelompokkan per kategori. */
-export function OpenProgramsModal({ onClose, onSelect }: OpenProgramsModalProps) {
+/**
+ * Popup program yang sedang dibuka: kartu berisi ringkasan tiap program disusun ke samping
+ * (gulir horizontal), sehingga pengguna tidak perlu memilih dari daftar dulu.
+ */
+export function OpenProgramsModal({ onClose }: OpenProgramsModalProps) {
   const titleId = useId();
   const { data, isPending, isError, refetch, isRefetching } = useOpenPrograms();
+  const items = data?.flatMap(({ category, programs }) =>
+    programs.map((program) => ({ category, program })),
+  );
 
   return (
-    <Modal onClose={onClose} labelledBy={titleId} className="max-w-3xl overflow-hidden">
+    <Modal onClose={onClose} labelledBy={titleId} className="max-w-6xl overflow-hidden">
       <header className="flex items-start justify-between gap-4 border-b border-neutral-200 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
-        <h2 id={titleId} className="pt-0.5 text-xl font-bold text-navy-900 sm:text-2xl">
-          Pendaftaran sedang dibuka
-        </h2>
+        <div className="pt-0.5">
+          <h2 id={titleId} className="text-xl font-bold text-navy-900 sm:text-2xl">
+            Pendaftaran sedang dibuka
+          </h2>
+          {items && items.length > 1 && (
+            <p className="mt-1 text-sm text-neutral-500">
+              {items.length} program · geser ke samping untuk melihat semuanya
+            </p>
+          )}
+        </div>
         <CloseButton onClick={onClose} className="-mr-1 shrink-0" />
       </header>
 
       {isPending ? (
-        <LoadingRows />
+        <LoadingCards />
       ) : isError ? (
         <EmptyState
           role="alert"
@@ -102,32 +117,23 @@ export function OpenProgramsModal({ onClose, onSelect }: OpenProgramsModalProps)
             </Button>
           }
         />
-      ) : data.length === 0 ? (
+      ) : !items || items.length === 0 ? (
         <EmptyState
           className="px-5"
           title="Belum ada pendaftaran yang dibuka"
           description="Saat ini tidak ada program yang menerima pengajuan. Silakan cek kembali nanti atau lihat program per kategori."
         />
       ) : (
-        <div className="pb-2">
-          {data.map(({ category, programs }) => (
-            <section key={category.id} aria-labelledby={`${titleId}-${category.slug}`}>
-              <h3
-                id={`${titleId}-${category.slug}`}
-                className="border-b border-neutral-200 bg-neutral-100 px-5 py-2 text-sm font-semibold text-navy-900 sm:px-7"
-              >
-                {category.name}
-              </h3>
-              <ul className="divide-y divide-neutral-200">
-                {programs.map((p) => (
-                  <li key={p.id}>
-                    <ProgramRow program={p} onSelect={onSelect} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <ul
+          aria-label="Program yang sedang dibuka"
+          className={`${ROW} snap-x snap-mandatory scroll-px-5 bg-neutral-100 sm:scroll-px-7`}
+        >
+          {items.map(({ category, program }) => (
+            <li key={program.id} className="flex">
+              <ProgramCard program={program} category={category} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </Modal>
   );

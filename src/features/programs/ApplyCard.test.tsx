@@ -12,14 +12,15 @@ const base = {
 };
 
 describe('ApplyCard', () => {
-  it('Dibuka → tautan gold "+ Buat Pengajuan" ke apply_url di tab baru', () => {
+  it('Dibuka → tautan gold "Buat Pengajuan" ke apply_url di tab baru + status di kartu Jadwal', () => {
     render(<ApplyCard program={base} today={TODAY} />);
 
-    const link = screen.getByRole('link', { name: /\+ Buat Pengajuan/ });
+    const link = screen.getByRole('link', { name: /Buat Pengajuan/ });
     expect(link).toHaveAttribute('href', base.apply_url);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link).toHaveClass('bg-gold', 'text-navy-900');
+    expect(screen.getByText('Pendaftaran dibuka')).toBeInTheDocument();
     // Satu-satunya tombol nonaktif adalah panduan (guide_url kosong), bukan aksi pengajuan.
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Panduan belum tersedia',
@@ -36,7 +37,7 @@ describe('ApplyCard', () => {
         today={TODAY}
       />,
     );
-    expect(screen.getByRole('link', { name: /\+ Buat Pengajuan/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Buat Pengajuan/ })).toBeInTheDocument();
     expect(screen.getByTestId('apply-period')).toHaveTextContent('Sepanjang tahun');
   });
 

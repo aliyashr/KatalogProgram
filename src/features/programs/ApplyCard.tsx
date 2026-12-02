@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { formatDateId, todayInJakarta, type IsoDate } from '../../lib/date';
-import { getProgramStatus } from '../../lib/status';
+import { getProgramStatus, STATUS_TEXT, type ProgramStatus } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
+import { CalendarIcon, DownloadIcon, PlusIcon } from './infoIcons';
 
 type ApplyCardProgram = Pick<
   Program,
@@ -14,8 +16,14 @@ interface ApplyCardProps {
   className?: string;
 }
 
+const STATUS_COLOR: Record<ProgramStatus, string> = {
+  open: 'text-status-open',
+  soon: 'text-status-soon',
+  closed: 'text-status-closed',
+};
+
 const actionBase =
-  'flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-2.5 text-center text-base font-semibold';
+  'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-center text-base font-semibold';
 
 /** Tanggal tidak dipecah di tengah saat baris membungkus. */
 function D({ iso }: { iso: IsoDate }) {
@@ -53,16 +61,36 @@ function DisabledAction({ children }: { children: string }) {
     <button
       type="button"
       disabled
-      className={`${actionBase} cursor-not-allowed border border-white/25 bg-white/10 text-white/85`}
+      className={`${actionBase} cursor-not-allowed border border-neutral-200 bg-neutral-100 text-neutral-500`}
     >
       {children}
     </button>
   );
 }
 
-function PrimaryAction({ program, today }: { program: ApplyCardProgram; today: IsoDate }) {
-  const status = getProgramStatus(program, today);
+function ExternalAction({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${actionBase} transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
+    >
+      {children}
+      <span className="sr-only"> (membuka tab baru)</span>
+    </a>
+  );
+}
 
+function ApplyAction({ program, status }: { program: ApplyCardProgram; status: ProgramStatus }) {
   if (status === 'closed') return <DisabledAction>Pendaftaran ditutup</DisabledAction>;
 
   if (status === 'soon') {
@@ -78,48 +106,59 @@ function PrimaryAction({ program, today }: { program: ApplyCardProgram; today: I
   if (!program.apply_url) return <DisabledAction>Tautan pengajuan belum tersedia</DisabledAction>;
 
   return (
-    <a
+    <ExternalAction
       href={program.apply_url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${actionBase} bg-gold text-navy-900 transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold`}
+      className="bg-gold text-navy-900 hover:brightness-95 focus-visible:outline-navy-900"
     >
-      + Buat Pengajuan
-      <span className="sr-only"> (membuka tab baru)</span>
-    </a>
+      <PlusIcon />
+      Buat Pengajuan
+    </ExternalAction>
   );
 }
 
-/** Kartu aksi navy: periode pendaftaran, tombol pengajuan sesuai status, lalu tombol unduh panduan (nonaktif bila belum ada). */
+/**
+ * Kolom kanan bagian bawah: kartu Jadwal (status saat ini + periode), lalu tombol
+ * "Unduh Panduan" (sekunder, garis navy) dan "Buat Pengajuan" (gold, CTA utama, aktif hanya saat Dibuka).
+ */
 export function ApplyCard({ program, today = todayInJakarta(), className = '' }: ApplyCardProps) {
-  return (
-    <section
-      aria-labelledby="apply-card-title"
-      className={`rounded-2xl bg-navy-900 p-6 text-white sm:p-7 ${className}`}
-    >
-      <h2 id="apply-card-title" className="text-sm text-white/80 sm:text-base">
-        Periode Pendaftaran
-      </h2>
-      <p data-testid="apply-period" className="mt-1 text-xl font-bold leading-snug sm:text-2xl">
-        <Period p={program} />
-      </p>
+  const status = getProgramStatus(program, today);
 
-      <div className="mt-6 flex flex-col gap-3">
-        <PrimaryAction program={program} today={today} />
+  return (
+    <div className={`space-y-5 ${className}`}>
+      <section
+        aria-labelledby="apply-card-title"
+        className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6"
+      >
+        <h2 id="apply-card-title" className="flex items-center gap-3 text-sm text-neutral-500">
+          <CalendarIcon />
+          Jadwal
+        </h2>
+        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 pl-8 text-base">
+          <dt className="font-semibold text-navy-900">Status saat ini</dt>
+          <dd className={`font-semibold ${STATUS_COLOR[status]}`}>
+            Pendaftaran {STATUS_TEXT[status].toLowerCase()}
+          </dd>
+          <dt className="font-semibold text-navy-900">Periode</dt>
+          <dd data-testid="apply-period" className="text-navy-900">
+            <Period p={program} />
+          </dd>
+        </dl>
+      </section>
+
+      <div className="flex flex-col gap-3">
         {program.guide_url ? (
-          <a
+          <ExternalAction
             href={program.guide_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${actionBase} border border-white text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
+            className="border border-navy-900 bg-white text-navy-900 hover:bg-neutral-100 focus-visible:outline-navy-900"
           >
+            <DownloadIcon />
             Unduh Panduan
-            <span className="sr-only"> (membuka tab baru)</span>
-          </a>
+          </ExternalAction>
         ) : (
           <DisabledAction>Panduan belum tersedia</DisabledAction>
         )}
+        <ApplyAction program={program} status={status} />
       </div>
-    </section>
+    </div>
   );
 }

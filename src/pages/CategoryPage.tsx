@@ -41,18 +41,12 @@ export function CategoryPage() {
         <>
           <header className="mb-8 lg:mb-4">
             {category.data ? (
-              <>
-                <h1 className="text-3xl font-bold text-navy-900 lg:text-[40px]">
-                  {category.data.name}
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm text-neutral-500 sm:text-base">
-                  {category.data.description ?? 'Program Pendanaan Riset dan Pengembangan'}
-                </p>
-              </>
+              <h1 className="text-3xl font-bold text-navy-900 lg:text-[40px]">
+                {category.data.name}
+              </h1>
             ) : (
               <div role="status" aria-label="Memuat kategori" className="space-y-2">
                 <Skeleton className="h-10 w-56 rounded-lg" />
-                <Skeleton className="h-5 w-80 max-w-full rounded" />
               </div>
             )}
           </header>

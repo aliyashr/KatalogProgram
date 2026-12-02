@@ -21,6 +21,20 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Warna di mockup masih low-fi (abu/kuning wireframe) — ikuti layout-nya, BUKAN warnanya.
   Kartu & panel: putih dengan border `#E5E7EB`, bukan abu. Warna ikuti design token di bawah.
 - Header/nav, logo, dan footer ikuti mockup; ambil aset dari `legacy/`.
+- Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
+  tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
+  dan digulir horizontal, tiap kartu punya tombol Detail.
+- Pengecualian lain: peta TKT di halaman kategori (mockup 02/03) berupa tabel simetris
+  (`features/tkt/TktTable`, desktop): kolom kiri judul + "TKT 1–4" (tanpa nama tahapan) + chip status soft,
+  header navy-900 (label kelompok gold, angka putih), rentang tiap program digambar sebagai satu
+  kapsul biru lembut `tkt.range` #E6ECF5 yang bersambung + lingkaran navy bercentang per level,
+  tanpa garis vertikal di badan tabel, panel ber-`shadow-panel`. Mobile: kartu dengan `TktScale`.
+  Tanpa nomor urut, bar mini, atau simbol tambahan. Fungsinya membandingkan TKT antarprogram.
+- Kolom kanan halaman detail program (atas permintaan pemilik produk): kartu info berikon (Unit
+  pengelola, Pendanaan, Durasi, Kanal usulan; Penyelenggara tidak ditampilkan), kartu Jadwal
+  (Status saat ini berwarna status + Periode), lalu tombol "Unduh Panduan" (sekunder, garis
+  navy) dan "Buat Pengajuan" (gold, CTA utama). Kartu bagian halaman detail memakai
+  `shadow-panel` agar pemisah antarbagian jelas.
 - Font utama: Google Sans (via Google Fonts, bobot 400/500/600/700). Menggantikan Poppins dari versi lama.
 
 ## Design token
@@ -31,9 +45,9 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   - Solid (pita/latar penuh, teks putih): Dibuka #166534, Akan Dibuka #8A6A00, Ditutup #7F1D1D
   - Soft (chip kecil, teks = warna solid, tanpa titik): latar Dibuka #DCFCE7,
     Akan Dibuka #FEF9E7, Ditutup #FEE2E2 (token `status.*-soft`; komponen `StatusBadge variant="soft"`)
-- Sel TKT (token `tkt.*`, komponen `TktScale`): aktif navy-900 + angka putih; tidak aktif diberi
-  rona per kelompok — Fundamental (1–3) #E6ECF5, Terapan (4–6) #FEF6DC (angka #8A6A00),
-  Produk (7–9) #EEEDF7. Bar mini di baris daftar: aktif navy-900, tidak aktif #E5E7EB.
+- Sel TKT (komponen `TktScale`, `TktCells`): dalam rentang navy-900 + angka putih; di luar rentang
+  abu netral #F4F5F7 + angka navy-500, sama untuk semua kelompok (tanpa rona per kelompok).
+  Bar mini di baris daftar: aktif navy-900, tidak aktif #E5E7EB.
 - Radius konsisten: kartu & modal `rounded-2xl`, tombol & sel `rounded-lg`/`rounded-md`.
 - Kontras teks minimal 4.5:1. Jangan pakai gold sebagai warna teks di atas putih
   (gold sebagai teks di atas navy-900 boleh).
@@ -43,10 +57,10 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   supaya terlihat lengkap, dan jangan ulang informasi yang sama di beberapa tempat.
 - Warna hanya untuk makna (status, rentang TKT, urgensi), bukan hiasan. Tanpa gradien,
   glow, glassmorphism, emoji, atau tumpukan shadow + border + chip. (Pengecualian: backdrop
-  blur di belakang modal, sesuai mockup Frame 3; dan motif latar halus di semua
-  halaman (`body::before` di `index.css`: gumpalan kuning lembut yang buram di atas
-  putih hangat #FFFDF7, menempel di layar) atas permintaan pemilik produk. Layout & header jangan diberi `bg-white`
-  penuh agar motif terlihat; kartu & panel tetap putih.)
+  blur di belakang modal, sesuai mockup Frame 3; dan motif kotak kuning pudar dari logo Ditjen
+  (`components/layout/DitjenMotif`, beberapa di tepi layar) di latar halaman publik atas
+  permintaan pemilik produk.) Latar dasar putih polos #FFFFFF; halaman admin tanpa motif.
+  Layout & header publik jangan diberi `bg-white` penuh agar motif terlihat.
 - Tanpa ikon panah di tombol/baris yang bisa diklik. Tombol kembali selalu memakai
   `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`).
 - Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
@@ -98,7 +112,7 @@ src/
     categories/ CategoryCard, api.ts
     programs/   OpenProgramsButton, OpenProgramsModal, ProgramModal, ProgramSections,
                 ProgramTimeline, ApplyCard, ProgramInfoCard, api.ts
-    tkt/        TktMap, TktHeader, ProgramRow, TktCells, TktScale
+    tkt/        TktMap, TktHeader, TktTable, ProgramRow, TktCells, TktScale
     auth/       RequireAdmin
     admin/      ProgramCardList, ProgramForm, ListField, TimelineField, GuideUpload
   lib/        supabase.ts, status.ts, tkt.ts, date.ts

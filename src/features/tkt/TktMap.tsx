@@ -4,8 +4,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { Program } from '../../lib/supabase';
 import { ProgramRow } from './ProgramRow';
-import { TKT_MAP_COLUMNS } from './tktStyles';
 import { TktHeader } from './TktHeader';
+import { TktTable } from './TktTable';
 
 interface TktMapProps {
   programs: Program[] | undefined;
@@ -18,18 +18,19 @@ interface TktMapProps {
 
 function LoadingRows() {
   return (
-    <div role="status" aria-label="Memuat program" className="space-y-6">
+    <div role="status" aria-label="Memuat program" className="space-y-3">
+      <Skeleton className="hidden h-20 rounded-2xl md:block" />
       {[0, 1, 2].map((i) => (
-        <div key={i} className={TKT_MAP_COLUMNS}>
-          <Skeleton className="h-[86px] rounded-2xl" />
-          <Skeleton className="mt-3 h-11 rounded-full md:mt-0 lg:h-12" />
-        </div>
+        <Skeleton key={i} className="h-36 rounded-2xl md:h-28" />
       ))}
     </div>
   );
 }
 
-/** Peta eligibilitas TKT: header 1–9 + satu baris per program. */
+/**
+ * Peta eligibilitas TKT untuk membandingkan program. Desktop: tabel simetris (program × TKT 1–9).
+ * Mobile: kartu per program dengan skala TKT bernomor.
+ */
 export function TktMap({
   programs,
   isPending,
@@ -44,7 +45,7 @@ export function TktMap({
     <section aria-labelledby={titleId}>
       <TktHeader titleId={titleId} />
 
-      <div className="mt-4 md:mt-3">
+      <div className="mt-4">
         {isPending ? (
           <LoadingRows />
         ) : isError ? (
@@ -64,13 +65,16 @@ export function TktMap({
             description="Program akan tampil di sini setelah diterbitkan."
           />
         ) : (
-          <ul aria-label="Daftar program" className="space-y-6 md:space-y-5">
-            {programs.map((program) => (
-              <li key={program.id}>
-                <ProgramRow program={program} onSelect={onSelect} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <TktTable programs={programs} onSelect={onSelect} />
+            <ul aria-label="Daftar program" className="space-y-3 md:hidden">
+              {programs.map((program) => (
+                <li key={program.id}>
+                  <ProgramRow program={program} onSelect={onSelect} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </section>

@@ -28,16 +28,14 @@ export default {
           'soon-soft': '#FEF9E7',
           'closed-soft': '#FEE2E2',
         },
+        // Sel tabel TKT yang termasuk rentang program.
+        tkt: {
+          range: '#E6ECF5',
+        },
         // Galat form/aksi admin (terpisah dari status pendaftaran). Kontras #B91C1C di putih ≈ 6.5:1.
         danger: {
           DEFAULT: '#B91C1C',
           soft: '#FEF2F2',
-        },
-        // Sel TKT tidak aktif, diberi rona per kelompok.
-        tkt: {
-          fundamental: '#E6ECF5',
-          terapan: '#FEF6DC',
-          produk: '#EEEDF7',
         },
       },
       fontFamily: {
@@ -50,6 +48,8 @@ export default {
       boxShadow: {
         // Bayangan tipis bernada navy untuk kartu admin di atas latar putih.
         card: '0 1px 3px rgba(11, 31, 58, 0.08), 0 1px 2px rgba(11, 31, 58, 0.04)',
+        // Bayangan panel halaman detail agar tiap bagian terpisah jelas dari latar.
+        panel: '0 6px 20px rgba(11, 31, 58, 0.08), 0 1px 3px rgba(11, 31, 58, 0.06)',
       },
       maxWidth: {
         page: '1920px',

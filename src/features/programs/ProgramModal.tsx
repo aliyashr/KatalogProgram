@@ -7,12 +7,9 @@ import { CloseButton } from '../../components/ui/CloseButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
-import { getStageLabel, getTktLabel } from '../../lib/tkt';
-import { TktScale } from '../tkt/TktScale';
 import { useProgram } from './api';
+import { ProgramPreview } from './ProgramPreview';
 
 type ProgramModalProps = {
   onClose: () => void;
@@ -103,47 +100,7 @@ export function ProgramModal({
           />
         </>
       ) : (
-        <>
-          <h2
-            id={titleId}
-            className="text-xl font-bold leading-tight text-navy-900 sm:text-2xl lg:text-3xl"
-          >
-            {program.title}
-          </h2>
-          <StatusBadge
-            status={getProgramStatus(program)}
-            label={getStatusLabel(program)}
-            variant="soft"
-            className="mt-2"
-          />
-          {program.summary && (
-            <p
-              id={descId}
-              className="mt-3 text-sm leading-relaxed text-neutral-500 sm:text-base lg:text-lg"
-            >
-              {program.summary}
-            </p>
-          )}
-
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <p className="text-sm font-bold text-navy-900 lg:text-base">{getTktLabel(program)}</p>
-            <p className="text-xs text-neutral-500 sm:text-sm lg:text-base">
-              {getStageLabel(program)}
-            </p>
-          </div>
-          <TktScale program={program} size="md" className="mt-2" />
-
-          {program.goals.length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-sm font-bold text-navy-900 lg:text-base">Tujuan</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700 marker:text-navy-500 lg:text-base">
-                {program.goals.map((goal) => (
-                  <li key={goal}>{goal}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+        <ProgramPreview program={program} titleId={titleId} descId={descId} />
       )}
 
       <div className="-mx-5 mt-6 flex flex-col-reverse gap-3 border-t border-neutral-200 px-5 pt-4 sm:-mx-7 sm:flex-row sm:justify-end sm:px-7 lg:-mx-10 lg:mt-8 lg:px-10 lg:pt-6">

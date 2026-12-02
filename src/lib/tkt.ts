@@ -16,11 +16,6 @@ export function hasTkt(p: TktInput): p is { tkt_start: number; tkt_end: number }
   return p.tkt_start !== null && p.tkt_end !== null;
 }
 
-/** Kelompok tempat level TKT `n` berada. */
-export function getTktGroupKey(n: number): TktGroup['key'] {
-  return TKT_GROUPS.find((g) => n >= g.start && n <= g.end)?.key ?? 'fundamental';
-}
-
 /** Apakah level TKT `n` termasuk rentang program. Program tanpa TKT → false. */
 export function isInRange(n: number, p: TktInput): boolean {
   return hasTkt(p) && n >= p.tkt_start && n <= p.tkt_end;

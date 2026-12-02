@@ -20,7 +20,7 @@ function LoadingView() {
           <Skeleton className="h-5 w-24 rounded" />
           <Skeleton className="h-14 w-full rounded-lg" />
         </div>
-        <div className={`${card} mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]`}>
+        <div className={`${card} mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]`}>
           <div className="space-y-3">
             <Skeleton className="h-5 w-40 rounded" />
             <Skeleton className="h-4 w-full rounded" />

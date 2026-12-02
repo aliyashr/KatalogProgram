@@ -18,6 +18,18 @@ describe('SiteHeader', () => {
     expect(nav).toHaveTextContent('Peta Sebaran Riset');
     expect(nav).toHaveTextContent('Permasalahan');
     expect(nav).toHaveTextContent('Rumusan Masalah');
+    expect(screen.getAllByRole('link', { name: 'Peta Sebaran Riset' })[0]).toHaveAttribute(
+      'href',
+      'https://risbang.kemdiktisaintek.go.id/peta/index.html',
+    );
+    expect(screen.getAllByRole('link', { name: 'Permasalahan' })[0]).toHaveAttribute(
+      'href',
+      'https://risbang.kemdiktisaintek.go.id/peta/permasalahan.html',
+    );
+    expect(screen.getAllByRole('link', { name: 'Rumusan Masalah' })[0]).toHaveAttribute(
+      'href',
+      'https://risbang.kemdiktisaintek.go.id/rumusan-masalah.html',
+    );
     const program = screen.getAllByRole('link', { name: 'Program' })[0];
     expect(program).toHaveAttribute('aria-current', 'page');
   });

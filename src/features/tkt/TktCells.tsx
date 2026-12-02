@@ -1,20 +1,28 @@
-import { getTktGroupKey, hasTkt, isInRange, TKT_LEVELS, type TktInput } from '../../lib/tkt';
-import { TKT_INACTIVE_CLASS, TKT_NINE_COLUMNS } from './tktStyles';
-
-/** 9 pill TKT: navy-900 bila dalam rentang, rona kelompok bila tidak. */
-export function TktCells({ program, className = '' }: { program: TktInput; className?: string }) {
-  if (!hasTkt(program)) return null;
-
+export function CheckIcon({ className = '' }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`${TKT_NINE_COLUMNS} ${className}`}>
-      {TKT_LEVELS.map((n) => (
-        <span
-          key={n}
-          className={`h-11 rounded-full lg:h-12 ${
-            isInRange(n, program) ? 'bg-navy-900' : TKT_INACTIVE_CLASS[getTktGroupKey(n)]
-          }`}
-        />
-      ))}
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+/** Tanda TKT yang termasuk rentang program: lingkaran navy berisi centang. */
+export function TktCheck({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex h-7 w-7 items-center justify-center rounded-full bg-navy-900 text-white ${className}`}
+    >
+      <CheckIcon className="h-4 w-4" />
     </span>
   );
 }
