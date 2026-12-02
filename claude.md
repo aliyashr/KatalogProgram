@@ -23,7 +23,8 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Header/nav, logo, dan footer ikuti mockup; ambil aset dari `legacy/`.
 - Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
   tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
-  dan digulir horizontal, tiap kartu punya tombol Detail.
+  dan digulir horizontal, tiap kartu punya tombol Detail (gold). Header popup putih (judul
+  navy, jumlah program tebal), kartu tanpa border ber-`shadow-panel`, tanpa nama tahapan TKT.
 - Pengecualian lain: peta TKT di halaman kategori (mockup 02/03) berupa tabel simetris
   (`features/tkt/TktTable`, desktop): kolom kiri judul + "TKT 1–4" (tanpa nama tahapan) + chip status soft,
   header navy-900 (label kelompok gold, angka putih), rentang tiap program digambar sebagai satu

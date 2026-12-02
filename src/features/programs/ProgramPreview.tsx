@@ -70,7 +70,7 @@ export function ProgramPreview({
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p className={s.tkt}>{getTktLabel(program)}</p>
-        <p className={s.stage}>{getStageLabel(program)}</p>
+        {variant === 'modal' && <p className={s.stage}>{getStageLabel(program)}</p>}
       </div>
       <TktScale program={program} size={s.scale} className="mt-2" />
 

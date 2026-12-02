@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
-import { buttonClass } from '../../components/ui/buttonStyles';
 import { CloseButton } from '../../components/ui/CloseButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
@@ -21,7 +20,7 @@ const URGENT_DAYS = 7;
 /** Lebar kartu: hampir selebar layar di mobile agar kartu berikutnya mengintip. */
 const CARD_WIDTH = 'w-[82vw] max-w-[380px] shrink-0 snap-start sm:w-[360px]';
 
-const ROW = 'flex gap-4 overflow-x-auto overscroll-x-contain px-5 py-5 sm:gap-5 sm:px-7';
+const ROW = 'flex gap-4 overflow-x-auto overscroll-x-contain px-5 py-6 sm:gap-5 sm:px-7';
 
 function DaysLeft({ program }: { program: Program }) {
   const days = getDaysUntilClose(program);
@@ -33,9 +32,11 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
   return (
     <article
       aria-labelledby={`open-${program.slug}`}
-      className={`${CARD_WIDTH} flex flex-col rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6`}
+      className={`${CARD_WIDTH} flex flex-col rounded-2xl bg-white p-5 shadow-panel sm:p-6`}
     >
-      <p className="mb-1 text-xs font-medium text-neutral-500">{category.name}</p>
+      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-navy-500">
+        {category.name}
+      </p>
       <ProgramPreview
         program={program}
         titleId={`open-${program.slug}`}
@@ -46,7 +47,7 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
         <Link
           to={`/program/${program.slug}`}
           aria-label={`Detail ${program.title}`}
-          className={buttonClass('primary', 'w-full')}
+          className="flex min-h-11 w-full items-center justify-center rounded-lg bg-gold px-5 py-2.5 font-semibold text-navy-900 transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
         >
           Detail
         </Link>
@@ -94,9 +95,10 @@ export function OpenProgramsModal({ onClose }: OpenProgramsModalProps) {
           <h2 id={titleId} className="text-xl font-bold text-navy-900 sm:text-2xl">
             Pendaftaran sedang dibuka
           </h2>
-          {items && items.length > 1 && (
+          {items && items.length > 0 && (
             <p className="mt-1 text-sm text-neutral-500">
-              {items.length} program · geser ke samping untuk melihat semuanya
+              <span className="font-semibold text-navy-900">{items.length} program</span>
+              {items.length > 1 && ' · geser ke samping untuk melihat semuanya'}
             </p>
           )}
         </div>
