@@ -33,6 +33,7 @@ const prog = (over: Partial<Program>): Program => ({
   open_date: '2026-01-01',
   close_date: '2026-12-31',
   is_always_open: false,
+  status_override: null,
   apply_url: null,
   guide_url: null,
   timeline: [],

@@ -123,11 +123,14 @@ describe('toProgramPayload', () => {
       apply_url: ' https://contoh.go.id ',
       sort_order: '3',
     });
+    // org & funding_detail tidak lagi dikirim, agar nilai lama di DB tidak tertimpa.
+    expect(payload).not.toHaveProperty('org');
+    expect(payload).not.toHaveProperty('funding_detail');
     expect(payload).toMatchObject({
       category_id: 1,
       summary: null,
       about: 'Tentang',
-      org: null,
+      status_override: null,
       tkt_start: 3,
       tkt_end: 6,
       open_date: '2026-01-01',
@@ -155,6 +158,8 @@ describe('toProgramPayload', () => {
     const payload = toProgramPayload(valid);
     const program: Program = {
       ...payload,
+      org: null,
+      funding_detail: null,
       slug: 'program-uji',
       id: 'x',
       created_at: '2026-01-01T00:00:00Z',

@@ -14,8 +14,15 @@ function NavEntry({ item, className }: { item: NavItem; className: string }) {
     );
   }
   return (
-    <a href={item.href} className={cls} aria-current={ariaCurrent}>
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cls}
+      aria-current={ariaCurrent}
+    >
       {item.label}
+      <span className="sr-only"> (membuka tab baru)</span>
     </a>
   );
 }
@@ -57,7 +64,7 @@ export function SiteHeader() {
               <li key={item.label}>
                 <NavEntry
                   item={item}
-                  className="whitespace-nowrap text-lg text-black transition-colors hover:text-navy-500 2xl:text-2xl"
+                  className="whitespace-nowrap text-base text-black transition-colors hover:text-navy-500 2xl:text-lg"
                 />
               </li>
             ))}

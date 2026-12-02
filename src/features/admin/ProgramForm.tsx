@@ -7,7 +7,7 @@ import { buttonClass } from '../../components/ui/buttonStyles';
 import { CloseButton } from '../../components/ui/CloseButton';
 import { Modal } from '../../components/ui/Modal';
 import { StatusBadge } from '../../components/ui/StatusBadge';
-import { getProgramStatus, getStatusLabel } from '../../lib/status';
+import { getDateStatus, getProgramStatus, getStatusLabel, STATUS_TEXT } from '../../lib/status';
 import type { Category, Program } from '../../lib/supabase';
 import { slugify } from '../../lib/slug';
 import { getStageLabel, getTktLabel, TKT_LEVELS, type TktInput } from '../../lib/tkt';
@@ -123,9 +123,17 @@ export function ProgramForm({
     defaultValues,
   });
 
-  const [title, tktStart, tktEnd, alwaysOpen, openDate, closeDate] = useWatch({
+  const [title, tktStart, tktEnd, alwaysOpen, openDate, closeDate, statusOverride] = useWatch({
     control,
-    name: ['title', 'tkt_start', 'tkt_end', 'is_always_open', 'open_date', 'close_date'],
+    name: [
+      'title',
+      'tkt_start',
+      'tkt_end',
+      'is_always_open',
+      'open_date',
+      'close_date',
+      'status_override',
+    ],
   });
 
   // Slug tidak diisi admin: program lama tetap memakai slug-nya, program baru dibuat dari judul saat disimpan.
@@ -164,7 +172,9 @@ export function ProgramForm({
     is_always_open: alwaysOpen,
     open_date: openDate || null,
     close_date: closeDate || null,
+    status_override: statusOverride || null,
   };
+  const dateStatus = getDateStatus(statusInput);
 
   const openPreview = () => {
     const payload = toProgramPayload(getValues());
@@ -173,6 +183,8 @@ export function ProgramForm({
       mode: 'modal',
       program: {
         ...payload,
+        org: program?.org ?? null,
+        funding_detail: program?.funding_detail ?? null,
         slug: slug || 'pratinjau',
         id: program?.id ?? 'pratinjau',
         created_at: program?.created_at ?? now,
@@ -363,11 +375,28 @@ export function ProgramForm({
             </div>
           )}
 
+          <div className="sm:w-1/2">
+            <label htmlFor="status_override" className={labelClass}>
+              Status pendaftaran
+            </label>
+            <p id="status_override-hint" className={hintClass}>
+              Biarkan “Otomatis” agar status mengikuti tanggal (WIB). Pilih status lain untuk
+              memaksanya, mis. menutup lebih awal.
+            </p>
+            <select
+              className={inputClass}
+              {...a11y('status_override', true)}
+              {...register('status_override')}
+            >
+              <option value="">Otomatis ({STATUS_TEXT[dateStatus]} menurut tanggal)</option>
+              <option value="open">{STATUS_TEXT.open}</option>
+              <option value="soon">{STATUS_TEXT.soon}</option>
+              <option value="closed">{STATUS_TEXT.closed}</option>
+            </select>
+          </div>
+
           <div>
             <p className="text-sm font-medium text-navy-900">Status hari ini</p>
-            <p className={hintClass}>
-              Dihitung otomatis dari tanggal (WIB), tidak disimpan manual.
-            </p>
             <StatusBadge
               status={getProgramStatus(statusInput)}
               label={getStatusLabel(statusInput)}
@@ -434,21 +463,10 @@ export function ProgramForm({
 
         <Section title="Informasi program">
           <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="org" className={labelClass}>
-                Penyelenggara
-              </label>
-              <select className={inputClass} {...a11y('org')} {...register('org')}>
-                <option value="">Tidak ditampilkan</option>
-                <option value="risbang">Risbang</option>
-                <option value="brin">BRIN</option>
-              </select>
-            </div>
             {(
               [
                 ['unit', 'Unit pengelola'],
                 ['funding_source', 'Sumber pendanaan'],
-                ['funding_detail', 'Rincian pendanaan'],
                 ['duration', 'Durasi'],
                 ['channel', 'Kanal pengajuan'],
               ] as const

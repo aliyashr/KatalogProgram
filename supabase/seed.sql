@@ -230,3 +230,146 @@ on conflict (slug) do update set
   close_date = excluded.close_date,
   timeline   = excluded.timeline,
   sort_order = excluded.sort_order;
+
+-- -----------------------------------------------------------------------------
+-- 4. DATA CONTOH TAMBAHAN — 12 program untuk keempat kategori
+--
+--    ⚠ Data contoh untuk demo/pengembangan, BUKAN data resmi. Slug diawali
+--      `contoh-` sehingga ikut terhapus oleh:
+--        delete from public.programs where slug like 'contoh-%';
+--
+--    Tanggal relatif terhadap hari ini (WIB). Variasi status per kategori:
+--    Dibuka, Akan Dibuka, Ditutup, dan "sepanjang tahun" (is_always_open).
+--    Rentang TKT disebar ke tiga kelompok (1–3, 4–6, 7–9) agar peta TKT terisi.
+-- -----------------------------------------------------------------------------
+with d as (
+  select (now() at time zone 'Asia/Jakarta')::date as today
+),
+src as (
+  select
+    v.*,
+    case when v.always_open then null else d.today + v.open_offset  end as open_date,
+    case when v.always_open then null else d.today + v.close_offset end as close_date
+  from d,
+  (values
+    -- Riset Hulu (1)
+    ('contoh-penelitian-dosen-pemula', 1::smallint,
+       'Penelitian Dosen Pemula',
+       'Pendanaan penelitian bagi dosen yang baru memulai karier riset untuk membangun rekam jejak ilmiah.',
+       1::smallint, 3::smallint, -7, 45, false, 'Kontrak 1 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 5),
+    ('contoh-penelitian-fundamental-reguler', 1::smallint,
+       'Penelitian Fundamental Reguler',
+       'Riset dasar untuk menemukan pengetahuan baru, teori, atau model yang menjadi landasan riset terapan.',
+       1::smallint, 3::smallint, 21, 75, false, 'Kontrak 2 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 6),
+
+    -- Riset Hilir (2)
+    ('contoh-riset-terapan-industri', 2::smallint,
+       'Riset Terapan Bersama Industri',
+       'Kolaborasi perguruan tinggi dan mitra industri untuk menguji teknologi di lingkungan yang relevan.',
+       4::smallint, 6::smallint, -10, 40, false, 'Kontrak 2 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 1),
+    ('contoh-pengembangan-prototipe', 2::smallint,
+       'Pengembangan Prototipe Teknologi',
+       'Pendanaan pembuatan dan demonstrasi prototipe hasil riset sebelum diproduksi.',
+       5::smallint, 7::smallint, 30, 90, false, 'Kontrak 1 Tahun', 'risbang', 'DBTPP', 'LPDP', 'BIMA', 2),
+    ('contoh-hilirisasi-produk-inovasi', 2::smallint,
+       'Hilirisasi Produk Inovasi',
+       'Mendorong produk hasil riset yang sudah teruji agar siap diproduksi dan dipasarkan bersama mitra.',
+       7::smallint, 9::smallint, -120, -20, false, 'Kontrak 1 Tahun', 'risbang', 'DBTPP', 'LPDP', 'BIMA', 3),
+    ('contoh-uji-sertifikasi-produk', 2::smallint,
+       'Fasilitasi Uji dan Sertifikasi Produk',
+       'Bantuan biaya pengujian, standardisasi, dan sertifikasi produk inovasi menjelang komersialisasi.',
+       7::smallint, 8::smallint, 0, 0, true, 'Sesuai kontrak', 'brin', 'D. Pemanfaatan Risnov', 'LPDP', 'Sistem BRIN', 4),
+
+    -- Pengabdian kepada Masyarakat (3)
+    ('contoh-pemberdayaan-berbasis-masyarakat', 3::smallint,
+       'Pemberdayaan Berbasis Masyarakat',
+       'Penerapan hasil riset untuk menyelesaikan persoalan nyata komunitas bersama mitra masyarakat.',
+       6::smallint, 8::smallint, -5, 35, false, 'Kontrak 1 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 1),
+    ('contoh-desa-binaan-teknologi', 3::smallint,
+       'Desa Binaan Teknologi Tepat Guna',
+       'Pendampingan desa dalam mengadopsi teknologi tepat guna hasil riset perguruan tinggi.',
+       7::smallint, 9::smallint, 45, 100, false, 'Kontrak 2 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 2),
+    ('contoh-kosabangsa', 3::smallint,
+       'Kolaborasi Sosial Membangun Masyarakat',
+       'Kemitraan perguruan tinggi pelaksana dan pendamping untuk menerapkan inovasi di daerah sasaran.',
+       6::smallint, 9::smallint, -150, -40, false, 'Kontrak 1 Tahun', 'risbang', 'DPPM', 'APBN', 'BIMA', 3),
+
+    -- Talenta Riset (4)
+    ('contoh-magang-riset-mahasiswa', 4::smallint,
+       'Magang Riset Mahasiswa',
+       'Kesempatan mahasiswa bergabung dalam kelompok riset untuk mengasah kemampuan meneliti.',
+       1::smallint, 4::smallint, -20, 25, false, '6 Bulan', 'risbang', 'DBTPP', 'APBN', 'BIMA', 1),
+    ('contoh-postdoktoral', 4::smallint,
+       'Program Postdoktoral',
+       'Penempatan doktor muda di kelompok riset unggulan untuk memperkuat produktivitas riset.',
+       2::smallint, 6::smallint, 0, 0, true, '2 Tahun', 'brin', 'D. Pendanaan Risnov', 'LPDP', 'Sistem BRIN', 2),
+    ('contoh-visiting-researcher', 4::smallint,
+       'Visiting Researcher',
+       'Pertukaran peneliti dengan institusi mitra luar negeri untuk memperluas jejaring riset.',
+       3::smallint, 7::smallint, 10, 60, false, '3–12 Bulan', 'risbang', 'DBTPP', 'LPDP', 'BIMA', 3)
+  ) as v(slug, category_id, title, summary, tkt_start, tkt_end,
+         open_offset, close_offset, always_open, duration, org, unit, funding_source, channel, sort_order)
+)
+insert into public.programs (
+  slug, category_id, title, summary, about, goals, requirements, outputs,
+  org, unit, funding_source, funding_detail, duration, channel,
+  tkt_start, tkt_end, open_date, close_date, is_always_open,
+  apply_url, guide_url, timeline, is_published, sort_order
+)
+select
+  src.slug,
+  src.category_id,
+  src.title,
+  '[Data contoh] ' || src.summary,
+  '[Data contoh] Program ' || src.title || '. ' || src.summary
+    || ' Teks ini dipakai untuk demo antarmuka dan perlu diganti dengan isi resmi.',
+  array['[Data contoh] Meningkatkan mutu dan dampak hasil riset',
+        '[Data contoh] Memperkuat kolaborasi perguruan tinggi dan mitra',
+        '[Data contoh] Menaikkan tingkat kesiapterapan teknologi'],
+  array['[Data contoh] Dosen/peneliti tetap di institusi pengusul',
+        '[Data contoh] Proposal mengikuti format panduan',
+        '[Data contoh] Surat dukungan institusi atau mitra'],
+  array['[Data contoh] Laporan akhir kegiatan',
+        '[Data contoh] Publikasi atau kekayaan intelektual',
+        '[Data contoh] Bukti kenaikan TKT'],
+  src.org, src.unit, src.funding_source,
+  '[Data contoh] ' || src.funding_source || ' – skema ' || src.title,
+  src.duration, src.channel,
+  src.tkt_start, src.tkt_end,
+  src.open_date, src.close_date, src.always_open,
+  case when src.org = 'brin' then 'https://pendanaan-risnov.brin.go.id/'
+       else 'https://bima.kemdiktisaintek.go.id/' end,
+  null,
+  case when src.always_open then '[]'::jsonb
+  else jsonb_build_array(
+    jsonb_build_object('label', 'Pembukaan Pendaftaran', 'date', to_char(src.open_date, 'YYYY-MM-DD')),
+    jsonb_build_object('label', 'Penutupan Pendaftaran', 'date', to_char(src.close_date, 'YYYY-MM-DD')),
+    jsonb_build_object('label', 'Seleksi Proposal',      'date', to_char(src.close_date + 14, 'YYYY-MM-DD')),
+    jsonb_build_object('label', 'Pengumuman Hasil',      'date', to_char(src.close_date + 30, 'YYYY-MM-DD'))
+  ) end,
+  true,
+  src.sort_order
+from src
+on conflict (slug) do update set
+  category_id    = excluded.category_id,
+  title          = excluded.title,
+  summary        = excluded.summary,
+  about          = excluded.about,
+  goals          = excluded.goals,
+  requirements   = excluded.requirements,
+  outputs        = excluded.outputs,
+  org            = excluded.org,
+  unit           = excluded.unit,
+  funding_source = excluded.funding_source,
+  funding_detail = excluded.funding_detail,
+  duration       = excluded.duration,
+  channel        = excluded.channel,
+  tkt_start      = excluded.tkt_start,
+  tkt_end        = excluded.tkt_end,
+  open_date      = excluded.open_date,
+  close_date     = excluded.close_date,
+  is_always_open = excluded.is_always_open,
+  apply_url      = excluded.apply_url,
+  timeline       = excluded.timeline,
+  is_published   = excluded.is_published,
+  sort_order     = excluded.sort_order;

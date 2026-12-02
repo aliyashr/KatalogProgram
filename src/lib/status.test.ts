@@ -136,3 +136,30 @@ describe('getDaysUntilClose & formatDaysLeft', () => {
     expect(formatDaysLeft(12)).toBe('12 hari lagi');
   });
 });
+
+describe('status_override (dipaksa admin)', () => {
+  it('menimpa status dari tanggal; null/tidak dikenal → otomatis', () => {
+    const inRange = p();
+    expect(getProgramStatus({ ...inRange, status_override: 'closed' }, '2026-07-01')).toBe(
+      'closed',
+    );
+    expect(getProgramStatus({ ...inRange, status_override: 'soon' }, '2026-07-01')).toBe('soon');
+    expect(getProgramStatus({ ...inRange, status_override: 'open' }, '2027-02-01')).toBe('open');
+    expect(getProgramStatus({ ...inRange, status_override: null }, '2026-07-01')).toBe('open');
+    expect(getProgramStatus({ ...inRange, status_override: 'x' }, '2026-07-01')).toBe('open');
+  });
+
+  it('label polos bila berbeda dari tanggal, label bertanggal bila sama', () => {
+    expect(getStatusLabel({ ...p(), status_override: 'closed' }, '2026-07-01')).toBe('Ditutup');
+    expect(getStatusLabel({ ...p(), status_override: 'open' }, '2027-02-01')).toBe('Dibuka');
+    expect(getStatusLabel({ ...p(), status_override: 'open' }, '2026-07-01')).toBe(
+      'Dibuka s.d. 31 Desember 2026',
+    );
+  });
+
+  it('sisa hari hanya untuk status Dibuka dan tanggal tutup yang belum lewat', () => {
+    expect(getDaysUntilClose({ ...p(), status_override: 'closed' }, '2026-12-30')).toBeNull();
+    expect(getDaysUntilClose({ ...p(), status_override: 'open' }, '2027-01-05')).toBeNull();
+    expect(getDaysUntilClose({ ...p(), status_override: 'open' }, '2026-12-30')).toBe(1);
+  });
+});

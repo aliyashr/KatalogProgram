@@ -33,6 +33,7 @@ const full: Program = {
   open_date: '2000-01-01',
   close_date: '2099-12-31',
   is_always_open: false,
+  status_override: null,
   apply_url: 'https://bima.example.go.id/',
   guide_url: null,
   timeline: [

@@ -34,6 +34,7 @@ const base: Program = {
   open_date: '2000-01-01',
   close_date: '2099-12-31',
   is_always_open: false,
+  status_override: null,
   apply_url: null,
   guide_url: null,
   timeline: [],
@@ -128,7 +129,7 @@ describe('CategoryPage', () => {
     expect(within(table).getByRole('columnheader', { name: 'Program' })).toBeInTheDocument();
 
     const row = within(table).getByRole('row', { name: /Penelitian Reguler BIMA/ });
-    expect(row).toHaveTextContent('TKT 1–4');
+    expect(row).not.toHaveTextContent('TKT 1–4');
     const cells = within(row).getAllByRole('cell');
     expect(cells.map((c) => c.textContent)).toEqual(
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `TKT ${n}: ${n <= 4 ? 'Ya' : 'Tidak'}`),

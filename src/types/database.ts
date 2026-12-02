@@ -75,6 +75,7 @@ export type Database = {
           requirements: string[]
           slug: string
           sort_order: number
+          status_override: string | null
           summary: string | null
           timeline: Json
           title: string
@@ -104,6 +105,7 @@ export type Database = {
           requirements?: string[]
           slug: string
           sort_order?: number
+          status_override?: string | null
           summary?: string | null
           timeline?: Json
           title: string
@@ -133,6 +135,7 @@ export type Database = {
           requirements?: string[]
           slug?: string
           sort_order?: number
+          status_override?: string | null
           summary?: string | null
           timeline?: Json
           title?: string

@@ -3,7 +3,17 @@ import type { Program } from './supabase';
 
 export type ProgramStatus = 'open' | 'soon' | 'closed';
 
-export type StatusInput = Pick<Program, 'open_date' | 'close_date' | 'is_always_open'>;
+export type StatusInput = Pick<Program, 'open_date' | 'close_date' | 'is_always_open'> & {
+  /** Status yang dipaksa admin; null/undefined = otomatis dari tanggal. */
+  status_override?: string | null;
+};
+
+const isStatus = (v: unknown): v is ProgramStatus => v === 'open' || v === 'soon' || v === 'closed';
+
+/** Status yang dipaksa admin, atau null bila otomatis. */
+export function getStatusOverride(p: StatusInput): ProgramStatus | null {
+  return isStatus(p.status_override) ? p.status_override : null;
+}
 
 /** Istilah status baku untuk badge. */
 export const STATUS_TEXT: Record<ProgramStatus, string> = {
@@ -12,11 +22,8 @@ export const STATUS_TEXT: Record<ProgramStatus, string> = {
   closed: 'Ditutup',
 };
 
-/**
- * Status pendaftaran dihitung dari tanggal (zona Asia/Jakarta).
- * Hari H buka dan hari H tutup sama-sama dihitung Dibuka.
- */
-export function getProgramStatus(p: StatusInput, today: IsoDate = todayInJakarta()): ProgramStatus {
+/** Status dari tanggal saja (zona Asia/Jakarta). Hari H buka dan hari H tutup dihitung Dibuka. */
+export function getDateStatus(p: StatusInput, today: IsoDate = todayInJakarta()): ProgramStatus {
   if (p.is_always_open) return 'open';
   if (p.open_date === null) return 'soon';
   if (today < p.open_date) return 'soon';
@@ -24,8 +31,15 @@ export function getProgramStatus(p: StatusInput, today: IsoDate = todayInJakarta
   return 'open';
 }
 
+/** Status pendaftaran: pilihan admin bila diisi, selain itu dihitung dari tanggal. */
+export function getProgramStatus(p: StatusInput, today: IsoDate = todayInJakarta()): ProgramStatus {
+  return getStatusOverride(p) ?? getDateStatus(p, today);
+}
+
 export function getStatusLabel(p: StatusInput, today: IsoDate = todayInJakarta()): string {
   const status = getProgramStatus(p, today);
+  // Status dipaksa admin dan berbeda dari tanggal: tanggal tidak relevan, pakai label polos.
+  if (status !== getDateStatus(p, today)) return STATUS_TEXT[status];
   switch (status) {
     case 'open':
       if (p.is_always_open) return 'Dibuka sepanjang tahun';
@@ -51,7 +65,9 @@ export function getDaysUntilClose(
   today: IsoDate = todayInJakarta(),
 ): number | null {
   if (p.is_always_open || !p.close_date) return null;
-  return daysBetween(today, p.close_date);
+  if (getProgramStatus(p, today) !== 'open') return null;
+  const days = daysBetween(today, p.close_date);
+  return days < 0 ? null : days;
 }
 
 /** "Hari terakhir", "1 hari lagi", "12 hari lagi". */

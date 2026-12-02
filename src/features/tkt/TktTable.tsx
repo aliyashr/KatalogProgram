@@ -1,7 +1,7 @@
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
-import { getTktLabel, isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
+import { isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
 import { stagger } from '../../lib/motion';
 import { TktCheck } from './TktCells';
 
@@ -82,7 +82,6 @@ export function TktTable({ programs, onSelect }: TktTableProps) {
                 >
                   {p.title}
                 </button>
-                <p className="mt-1 text-sm font-bold text-navy-900">{getTktLabel(p)}</p>
                 <StatusBadge
                   status={getProgramStatus(p)}
                   label={getStatusLabel(p)}

@@ -31,6 +31,7 @@ const base: Program = {
   open_date: null,
   close_date: null,
   is_always_open: true,
+  status_override: null,
   apply_url: null,
   guide_url: null,
   timeline: [],

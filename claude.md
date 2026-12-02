@@ -23,10 +23,12 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Header/nav, logo, dan footer ikuti mockup; aset logo ada di `src/assets/logos/`.
 - Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
   tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
-  dan digulir horizontal, tiap kartu punya tombol Detail (gold). Header popup putih (judul
+  dan digulir horizontal. Tiap elemen kartu menempati baris CSS subgrid sendiri agar sejajar
+  antarkartu: kategori, judul, status/tenggat, deskripsi singkat, Persyaratan (bukan Tujuan;
+  maks 3), TKT, lalu tombol Detail (gold) + Daftar (garis navy, `apply_url` di tab baru). Header popup putih (judul
   navy, jumlah program tebal), latar daftar putih, kartu berborder gold (2px) + `shadow-panel`, tanpa nama tahapan TKT.
 - Pengecualian lain: peta TKT di halaman kategori (mockup 02/03) berupa tabel simetris
-  (`features/tkt/TktTable`, desktop): kolom kiri judul + "TKT 1–4" (tanpa nama tahapan) + chip status soft,
+  (`features/tkt/TktTable`, desktop): kolom kiri judul + chip status soft (tanpa label "TKT x–y"),
   baris terpisah, kolom menyatu (`border-separate border-spacing-x-0 border-spacing-y-2`), tiap
   baris satu strip bersudut kecil `rounded-md` dengan garis tipis hanya di awal kelompok 1/4/7:
   header satu strip navy-900 ("Program" di tengah; tiap kelompok: label gold + angka putih di
@@ -94,8 +96,12 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Setiap program wajib punya rentang TKT. Tidak ada konsep/tampilan "Lintas TKT" di mana pun.
   Data lama yang TKT-nya masih NULL disembunyikan dari halaman publik (query publik memfilter
   `tkt_start is not null`) dan ditandai "TKT belum diisi" di admin sampai dilengkapi.
-- Status pendaftaran DIHITUNG dari tanggal, tidak disimpan manual (lihat `src/lib/status.ts`).
-  Perbandingan tanggal memakai zona Asia/Jakarta.
+- Status pendaftaran default DIHITUNG dari tanggal (zona Asia/Jakarta, `src/lib/status.ts`).
+  Admin boleh memaksa status lewat kolom `status_override` ('open'/'soon'/'closed'; NULL =
+  otomatis) di form, pilihan "Otomatis" tetap default. Bila status paksaan berbeda dari tanggal,
+  label tanpa tanggal ("Ditutup", "Dibuka", "Akan Dibuka").
+- Form admin tidak lagi mengelola Penyelenggara (`org`) dan Rincian pendanaan (`funding_detail`);
+  kolomnya dibiarkan di DB dan tidak ditampilkan di publik.
 - Slug program tidak diisi admin: dibuat otomatis dari judul saat program dibuat (`-2`, `-3`, …
   bila sudah dipakai) dan tidak berubah saat judul diedit, agar tautan lama tetap berlaku.
 - Istilah status konsisten di seluruh UI: "Dibuka", "Akan Dibuka", "Ditutup".

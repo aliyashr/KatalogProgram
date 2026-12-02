@@ -38,15 +38,15 @@ export const programFormSchema = z
     category_id: z.string().regex(/^\d+$/, 'Pilih kategori.'),
     summary: z.string(),
     about: z.string(),
-    org: z.enum(['', 'risbang', 'brin']),
     unit: z.string(),
     funding_source: z.string(),
-    funding_detail: z.string(),
     duration: z.string(),
     channel: z.string(),
     tkt_start: z.string().regex(/^[1-9]$/, 'Pilih TKT awal.'),
     tkt_end: z.string().regex(/^[1-9]$/, 'Pilih TKT akhir.'),
     is_always_open: z.boolean(),
+    /** '' = otomatis dari tanggal. */
+    status_override: z.enum(['', 'open', 'soon', 'closed']),
     open_date: optionalDate,
     close_date: optionalDate,
     /** Satu butir per baris (textarea); dipecah jadi array saat disimpan. */
@@ -97,7 +97,8 @@ export type ListFieldName = 'goals' | 'requirements' | 'outputs';
 /** Kolom yang ditulis form (tanpa slug & kolom yang diisi database). */
 export type ProgramPayload = Omit<
   Program,
-  'id' | 'slug' | 'created_at' | 'updated_at' | 'timeline'
+  // org & funding_detail tidak lagi dikelola form; nilai lama di DB dibiarkan.
+  'id' | 'slug' | 'created_at' | 'updated_at' | 'timeline' | 'org' | 'funding_detail'
 > & {
   timeline: { label: string; date: string }[];
 };
@@ -107,15 +108,14 @@ export const EMPTY_PROGRAM_FORM: ProgramFormValues = {
   category_id: '',
   summary: '',
   about: '',
-  org: '',
   unit: '',
   funding_source: '',
-  funding_detail: '',
   duration: '',
   channel: '',
   tkt_start: '',
   tkt_end: '',
   is_always_open: false,
+  status_override: '',
   open_date: '',
   close_date: '',
   goals: '',
@@ -132,21 +132,22 @@ const toLines = (list: string[]) => list.join('\n');
 
 /** Baris DB → nilai form. */
 export function toFormValues(p: Program): ProgramFormValues {
-  const org = p.org === 'risbang' || p.org === 'brin' ? p.org : '';
   return {
     title: p.title,
     category_id: String(p.category_id),
     summary: p.summary ?? '',
     about: p.about ?? '',
-    org,
     unit: p.unit ?? '',
     funding_source: p.funding_source ?? '',
-    funding_detail: p.funding_detail ?? '',
     duration: p.duration ?? '',
     channel: p.channel ?? '',
     tkt_start: p.tkt_start === null ? '' : String(p.tkt_start),
     tkt_end: p.tkt_end === null ? '' : String(p.tkt_end),
     is_always_open: p.is_always_open,
+    status_override:
+      p.status_override === 'open' || p.status_override === 'soon' || p.status_override === 'closed'
+        ? p.status_override
+        : '',
     open_date: p.open_date ?? '',
     close_date: p.close_date ?? '',
     goals: toLines(p.goals),
@@ -191,15 +192,14 @@ export function toProgramPayload(v: ProgramFormValues): ProgramPayload {
     category_id: Number(v.category_id),
     summary: text(v.summary),
     about: text(v.about),
-    org: v.org || null,
     unit: text(v.unit),
     funding_source: text(v.funding_source),
-    funding_detail: text(v.funding_detail),
     duration: text(v.duration),
     channel: text(v.channel),
     tkt_start: bothTkt ? tktStart : null,
     tkt_end: bothTkt ? tktEnd : null,
     is_always_open: v.is_always_open,
+    status_override: v.status_override || null,
     open_date: v.is_always_open ? null : v.open_date || null,
     close_date: v.is_always_open ? null : v.close_date || null,
     goals: list(v.goals),

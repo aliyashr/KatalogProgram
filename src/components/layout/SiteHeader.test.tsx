@@ -18,19 +18,24 @@ describe('SiteHeader', () => {
     expect(nav).toHaveTextContent('Peta Sebaran Riset');
     expect(nav).toHaveTextContent('Permasalahan');
     expect(nav).toHaveTextContent('Rumusan Masalah');
-    expect(screen.getAllByRole('link', { name: 'Peta Sebaran Riset' })[0]).toHaveAttribute(
-      'href',
-      'https://risbang.kemdiktisaintek.go.id/peta/index.html',
-    );
-    expect(screen.getAllByRole('link', { name: 'Permasalahan' })[0]).toHaveAttribute(
-      'href',
-      'https://risbang.kemdiktisaintek.go.id/peta/permasalahan.html',
-    );
-    expect(screen.getAllByRole('link', { name: 'Rumusan Masalah' })[0]).toHaveAttribute(
-      'href',
-      'https://risbang.kemdiktisaintek.go.id/rumusan-masalah.html',
-    );
+    expect(
+      screen.getAllByRole('link', { name: 'Peta Sebaran Riset (membuka tab baru)' })[0],
+    ).toHaveAttribute('href', 'https://risbang.kemdiktisaintek.go.id/peta/index.html');
+    expect(
+      screen.getAllByRole('link', { name: 'Permasalahan (membuka tab baru)' })[0],
+    ).toHaveAttribute('href', 'https://risbang.kemdiktisaintek.go.id/peta/permasalahan.html');
+    expect(
+      screen.getAllByRole('link', { name: 'Rumusan Masalah (membuka tab baru)' })[0],
+    ).toHaveAttribute('href', 'https://risbang.kemdiktisaintek.go.id/rumusan-masalah.html');
+    // Tautan eksternal dibuka di tab baru agar katalog tetap terbuka.
+    const external = screen.getAllByRole('link', { name: /membuka tab baru/ });
+    expect(external).toHaveLength(3); // drawer seluler tersembunyi saat tertutup
+    for (const link of external) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
     const program = screen.getAllByRole('link', { name: 'Program' })[0];
+    expect(program).not.toHaveAttribute('target');
     expect(program).toHaveAttribute('aria-current', 'page');
   });
 

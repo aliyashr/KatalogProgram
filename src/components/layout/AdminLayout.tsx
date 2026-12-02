@@ -4,7 +4,7 @@ import { useSession, useSignOut } from '../../features/auth/api';
 import { SiteLogos } from './SiteLogos';
 
 /** Ukuran & gaya teks sama dengan menu header publik (`SiteHeader`). */
-const headerText = 'whitespace-nowrap text-lg 2xl:text-2xl';
+const headerText = 'whitespace-nowrap text-base 2xl:text-lg';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `${headerText} text-black transition-colors hover:text-navy-500 ${

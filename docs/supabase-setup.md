@@ -7,7 +7,9 @@ File terkait:
 | File | Isi |
 | --- | --- |
 | `supabase/migrations/0001_init.sql` | Tabel, fungsi `is_admin()`, trigger, RLS, bucket `guides` |
-| `supabase/seed.sql` | 4 kategori, 5 program dari legacy, 4 program **data contoh** |
+| `supabase/migrations/0002_rename_pengabdian.sql` | Ganti nama kategori Pengabdian |
+| `supabase/migrations/0003_status_override.sql` | Kolom `status_override` (status dipaksa admin) |
+| `supabase/seed.sql` | 4 kategori, 5 program dari legacy, 16 program **data contoh** (keempat kategori) |
 | `supabase/tests/rls_manual.sql` | Query uji manual RLS untuk SQL Editor |
 | `supabase/tests/local_stub.sql` | Stub Supabase untuk menguji SQL di PostgreSQL biasa |
 
@@ -36,7 +38,7 @@ File terkait:
 ### Opsi A — SQL Editor (paling sederhana)
 
 1. Buka **SQL Editor → New query**.
-2. Tempel seluruh isi `supabase/migrations/0001_init.sql` → **Run**.
+2. Tempel seluruh isi `supabase/migrations/0001_init.sql` → **Run**. Ulangi untuk `0002_…` dan `0003_…` secara berurutan (masing-masing di query baru).
 3. Buka query baru, tempel isi `supabase/seed.sql` → **Run**.
 
 Jalankan migrasi **sekali saja**, karena perintah `create table` akan error kalau dijalankan ulang. Seed aman dijalankan ulang (memakai upsert).
@@ -56,7 +58,7 @@ Seed tidak ikut dijalankan oleh `db push`. Jalankan `seed.sql` lewat SQL Editor 
 
 ```sql
 select slug, name from public.categories order by sort_order;          -- 4 baris
-select count(*) from public.programs;                                  -- 9
+select count(*) from public.programs;                                  -- 21
 select id, public from storage.buckets where id = 'guides';            -- public = true
 ```
 
@@ -213,7 +215,7 @@ Studio lokal ada di <http://localhost:54323>. Jalankan `rls_manual.sql` di SQL E
 ## Catatan data seed
 
 - **5 program legacy**: TKT dan tanggal diisi `NULL` dan ditandai `-- TODO: verifikasi` di `seed.sql`. Dua program BRIN yang di legacy tertulis "Dibuka Sepanjang Tahun" diisi `is_always_open = true` (juga perlu diverifikasi).
-- **4 program contoh** (slug `contoh-*`, teks diawali `[Data contoh]`): tanggalnya dihitung relatif terhadap tanggal hari ini (WIB) saat seed dijalankan, sehingga statusnya selalu Dibuka, Dibuka, Akan Dibuka, Ditutup. Hapus sebelum produksi:
+- **16 program contoh** (slug `contoh-*`, teks diawali `[Data contoh]`), tersebar di keempat kategori dengan rentang TKT di ketiga kelompok. Tanggalnya dihitung relatif terhadap tanggal hari ini (WIB) saat seed dijalankan, sehingga tiap kategori selalu punya program Dibuka, Akan Dibuka, dan Ditutup (beberapa "sepanjang tahun"). Jalankan ulang seed untuk menyegarkan tanggal. Hapus sebelum produksi:
 
   ```sql
   delete from public.programs where slug like 'contoh-%';

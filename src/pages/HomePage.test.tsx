@@ -21,7 +21,7 @@ const program: Program = {
   summary: 'Ringkasan program A.',
   about: null,
   goals: ['Tujuan satu', 'Tujuan dua'],
-  requirements: [],
+  requirements: ['Syarat satu', 'Syarat dua'],
   outputs: [],
   org: null,
   unit: null,
@@ -34,6 +34,7 @@ const program: Program = {
   open_date: '2026-01-01',
   close_date: '2099-12-15',
   is_always_open: false,
+  status_override: null,
   apply_url: null,
   guide_url: null,
   timeline: [],
@@ -108,11 +109,14 @@ describe('HomePage', () => {
     expect(card).toHaveTextContent('Dibuka s.d. 15 Desember 2099');
     expect(card).toHaveTextContent('Ringkasan program A.');
     expect(card).toHaveTextContent('TKT 1–2');
-    expect(within(card).getByText('Tujuan satu')).toBeInTheDocument();
+    expect(within(card).getByText('Syarat satu')).toBeInTheDocument();
+    expect(within(card).queryByText('Tujuan satu')).not.toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Detail Program A' })).toHaveAttribute(
       'href',
       '/program/program-a',
     );
+    // apply_url kosong → tombol Daftar nonaktif.
+    expect(within(card).getByRole('button', { name: 'Daftar' })).toBeDisabled();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

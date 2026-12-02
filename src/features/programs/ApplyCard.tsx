@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import { formatDateId, todayInJakarta, type IsoDate } from '../../lib/date';
-import { getProgramStatus, STATUS_TEXT, type ProgramStatus } from '../../lib/status';
+import {
+  getProgramStatus,
+  STATUS_TEXT,
+  type ProgramStatus,
+  type StatusInput,
+} from '../../lib/status';
 import type { Program } from '../../lib/supabase';
 import { CalendarIcon, DownloadIcon, PlusIcon } from './infoIcons';
 
-type ApplyCardProgram = Pick<
-  Program,
-  'open_date' | 'close_date' | 'is_always_open' | 'apply_url' | 'guide_url'
->;
+type ApplyCardProgram = Pick<StatusInput, 'status_override'> &
+  Pick<Program, 'open_date' | 'close_date' | 'is_always_open' | 'apply_url' | 'guide_url'>;
 
 interface ApplyCardProps {
   program: ApplyCardProgram;

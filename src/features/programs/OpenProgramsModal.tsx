@@ -1,16 +1,24 @@
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { buttonClass } from '../../components/ui/buttonStyles';
 import { CloseButton } from '../../components/ui/CloseButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { formatDaysLeft, getDaysUntilClose } from '../../lib/status';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import {
+  formatDaysLeft,
+  getDaysUntilClose,
+  getProgramStatus,
+  getStatusLabel,
+} from '../../lib/status';
 import type { Category, Program } from '../../lib/supabase';
 import { stagger } from '../../lib/motion';
+import { getTktLabel } from '../../lib/tkt';
+import { TktScale } from '../tkt/TktScale';
 import { useOpenPrograms } from './api';
 import { FROM_OPEN_PROGRAMS } from './navState';
-import { ProgramPreview } from './ProgramPreview';
 
 interface OpenProgramsModalProps {
   onClose: () => void;
@@ -22,7 +30,7 @@ const URGENT_DAYS = 7;
 /** Lebar kartu: hampir selebar layar di mobile agar kartu berikutnya mengintip. */
 const CARD_WIDTH = 'w-[82vw] max-w-[380px] shrink-0 snap-start sm:w-[360px]';
 
-const ROW = 'flex gap-4 overflow-x-auto overscroll-x-contain px-5 py-6 sm:gap-5 sm:px-7';
+const ROW = 'gap-x-4 overflow-x-auto overscroll-x-contain px-5 py-6 sm:gap-x-5 sm:px-7';
 
 function DaysLeft({ program }: { program: Program }) {
   const days = getDaysUntilClose(program);
@@ -30,30 +38,98 @@ function DaysLeft({ program }: { program: Program }) {
   return <span className="text-xs font-medium text-status-closed">{formatDaysLeft(days)}</span>;
 }
 
+/** Persyaratan yang ditampilkan di kartu; sisanya ada di halaman Detail. */
+const MAX_REQUIREMENTS = 3;
+
+/** Jumlah baris kartu; tiap elemen satu baris agar sejajar antarkartu. */
+const CARD_ROWS = 'grid-rows-[repeat(7,auto)]';
+const CARD_SPAN = 'row-span-7 grid grid-rows-subgrid';
+
+/**
+ * Kartu memakai CSS subgrid: tiap elemen (kategori, judul, status, deskripsi, persyaratan,
+ * TKT, tombol) menempati satu baris yang tingginya dibagi dengan kartu lain di daftar,
+ * sehingga semua elemen sejajar antarkartu. Baris kosong tetap dirender agar posisi tidak geser.
+ */
 function ProgramCard({ program, category }: { program: Program; category: Category }) {
+  const titleId = `open-${program.slug}`;
+  const requirements = program.requirements.filter((r) => r.trim());
+  const shown = requirements.slice(0, MAX_REQUIREMENTS);
+  const more = requirements.length - shown.length;
+
   return (
     <article
-      aria-labelledby={`open-${program.slug}`}
-      className={`${CARD_WIDTH} flex flex-col rounded-2xl border-2 border-gold bg-white p-5 shadow-panel sm:p-6`}
+      aria-labelledby={titleId}
+      className={`${CARD_WIDTH} ${CARD_SPAN} gap-0 rounded-2xl border-2 border-gold bg-white px-5 shadow-panel sm:px-6`}
     >
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-navy-500">
+      <p className="pt-5 text-xs font-semibold uppercase tracking-wider text-navy-500 sm:pt-6">
         {category.name}
       </p>
-      <ProgramPreview
-        program={program}
-        titleId={`open-${program.slug}`}
-        variant="card"
-        statusNote={<DaysLeft program={program} />}
-      />
-      <div className="mt-auto pt-6">
+      <h3 id={titleId} className="pt-1.5 text-lg font-bold leading-snug text-navy-900">
+        {program.title}
+      </h3>
+      <div className="flex flex-wrap content-start items-center gap-x-3 gap-y-1 pt-2">
+        <StatusBadge
+          status={getProgramStatus(program)}
+          label={getStatusLabel(program)}
+          variant="soft"
+        />
+        <DaysLeft program={program} />
+      </div>
+      <div className="pt-3">
+        {program.summary && (
+          <p className="line-clamp-3 text-sm leading-relaxed text-neutral-500">{program.summary}</p>
+        )}
+      </div>
+      <div className="pt-5">
+        {shown.length > 0 && (
+          <>
+            <h4 className="text-sm font-bold text-navy-900">Persyaratan</h4>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700 marker:text-navy-500">
+              {shown.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            {more > 0 && <p className="mt-1 text-sm text-neutral-500">+{more} persyaratan lain</p>}
+          </>
+        )}
+      </div>
+
+      <div className="pt-6">
+        <p className="inline-block rounded-full bg-navy-900 px-2.5 py-0.5 text-xs font-semibold text-white">
+          {getTktLabel(program)}
+        </p>
+        <TktScale program={program} size="sm" className="mt-2" />
+      </div>
+
+      <div className="grid grid-cols-2 content-end gap-3 pb-5 pt-6 sm:pb-6">
         <Link
           to={`/program/${program.slug}`}
           state={FROM_OPEN_PROGRAMS}
           aria-label={`Detail ${program.title}`}
-          className="flex min-h-11 w-full items-center justify-center rounded-lg bg-gold px-5 py-2.5 font-semibold text-navy-900 transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
+          className={buttonClass('accent', 'w-full text-base')}
         >
           Detail
         </Link>
+        {program.apply_url ? (
+          <a
+            href={program.apply_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass('secondary', 'w-full border-navy-900 text-base')}
+          >
+            Daftar
+            <span className="sr-only"> {program.title} (membuka tab baru)</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className={buttonClass('secondary', 'w-full text-base')}
+            title="Tautan pendaftaran belum tersedia"
+          >
+            Daftar
+          </button>
+        )}
       </div>
     </article>
   );
@@ -61,7 +137,7 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
 
 function LoadingCards() {
   return (
-    <div role="status" aria-label="Memuat daftar program" className={`${ROW} overflow-hidden`}>
+    <div role="status" aria-label="Memuat daftar program" className={`${ROW} flex overflow-hidden`}>
       {[0, 1, 2].map((i) => (
         <div
           key={i}
@@ -131,10 +207,14 @@ export function OpenProgramsModal({ onClose }: OpenProgramsModalProps) {
       ) : (
         <ul
           aria-label="Program yang sedang dibuka"
-          className={`${ROW} snap-x snap-mandatory scroll-px-5 sm:scroll-px-7`}
+          className={`${ROW} grid snap-x snap-mandatory scroll-px-5 grid-flow-col ${CARD_ROWS} justify-start gap-y-0 sm:scroll-px-7`}
         >
           {items.map(({ category, program }, i) => (
-            <li key={program.id} className="flex animate-rise" style={stagger(i, 120, 250)}>
+            <li
+              key={program.id}
+              className={`${CARD_SPAN} animate-rise`}
+              style={stagger(i, 120, 250)}
+            >
               <ProgramCard program={program} category={category} />
             </li>
           ))}
