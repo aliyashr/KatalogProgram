@@ -7,7 +7,7 @@ export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse bg-neutral-200 motion-reduce:animate-none ${className}`}
+      className={`animate-pulse bg-navy-900/10 motion-reduce:animate-none ${className}`}
     />
   );
 }

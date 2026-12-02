@@ -17,6 +17,24 @@
     @apply outline-none ring-2 ring-navy-500 ring-offset-2;
   }
 
+  /* Di atas latar navy (footer): cincin fokus gold agar tetap terlihat (navy-500 di navy ≈ 2.5:1). */
+  .on-dark :focus-visible {
+    @apply ring-gold ring-offset-navy-900;
+  }
+
+  /* Hormati preferensi kurangi gerak: matikan transisi, animasi, dan scroll halus. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   img {
     @apply max-w-full;
   }

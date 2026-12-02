@@ -13,6 +13,7 @@ import {
   inputClass,
   labelClass,
 } from '../../features/admin/formStyles';
+import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi.').pipe(z.email('Format email tidak valid.')),
@@ -43,6 +44,7 @@ export function LoginPage() {
   const { from, notice } = readState(location.state);
   const { session, loading } = useSession();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  useDocumentMeta({ title: 'Masuk Admin' });
   const {
     register,
     handleSubmit,
@@ -73,11 +75,17 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <Link to="/" aria-label="Kembali ke katalog program" className="mx-auto block w-fit">
-          <img src={logoRisbang} alt="Ditjen Risbang" className="h-10 w-auto" />
+          <img
+            src={logoRisbang}
+            alt="Ditjen Risbang"
+            width={400}
+            height={177}
+            className="h-10 w-auto"
+          />
         </Link>
         <div className={`${adminCardClass} mt-6 p-6 sm:p-8`}>
           <h1 className="text-xl font-bold text-navy-900">Masuk Admin</h1>
-          <p className="mt-1 text-sm text-neutral-500">Khusus pengelola katalog program.</p>
+          <p className="mt-1 text-sm text-navy-500">Khusus pengelola katalog program.</p>
 
           {alert && (
             <p

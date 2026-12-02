@@ -91,7 +91,7 @@ export function SiteHeader() {
         id={drawerId}
         aria-label="Navigasi utama (seluler)"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-t border-neutral-200 bg-white shadow-lg lg:hidden"
+        className="absolute inset-x-0 top-full animate-drop border-t border-neutral-200 bg-white shadow-lg lg:hidden"
       >
         <ul className="flex flex-col px-4 py-2 sm:px-8">
           {NAV_ITEMS.map((item) => (

@@ -69,7 +69,22 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   `components/ui/BackLink` (ikon ‹ + teks "Kembali", abu `#6B7280`).
 - Header admin memakai logo yang sama dengan halaman publik (`SiteLogos`), dengan menu admin
   sendiri: Program, Lihat situs, email akun, Keluar.
-- Animasi minimal (cukup `transition-colors`); pilih list/tabel bila lebih jelas daripada grid kartu.
+- Gaya admin mengikuti halaman publik: pil "Admin" navy (teks gold) di samping logo; kartu
+  `adminCardClass` (`rounded-xl`, border tipis `navy-900/10`, `shadow-panel`); section form tanpa
+  border, hanya `shadow-panel`; input border `navy-900/20`; kartu program = kategori
+  kapital kecil + status, judul (rentang TKT tidak ditampilkan; hanya chip merah "TKT belum diisi" bila kosong), kaki
+  putih (garis navy/10) berisi tanggal + Hapus/Edit; "Tambah program" tombol gold.
+  Admin TANPA warna abu: latar putih, garis `navy-900/10`, teks sekunder `navy-500`, hover `navy-900/5`.
+- Animasi sederhana atas permintaan pemilik produk (keyframes di `tailwind.config.ts`, fill `backwards`):
+  `animate-rise` untuk masuk halaman (kunci `pathname`) dan butir daftar bertingkat (`lib/motion.ts`
+  `stagger()`), `animate-fade`/`animate-pop` untuk backdrop & panel modal, `animate-drop` untuk menu
+  seluler, kartu terangkat saat hover (`hover:-translate-y-*` + `shadow-lift`), tombol `active:scale`.
+  Tempo: masuk ±750ms ease-out-expo dengan blur memudar, modal ±600ms sedikit memantul, jeda
+  bertingkat ±120ms; centang tabel TKT `animate-check` muncul berurutan per baris & kolom.
+  Bagian di bawah layar memakai muncul-saat-scroll lewat `hooks/useInView` (sekali saja; langsung
+  tampil bila tak ada IntersectionObserver atau kurangi gerak), contoh `TktExplainer`.
+  Semua dimatikan oleh `prefers-reduced-motion` (index.css). Jangan tambah animasi lain yang mencolok.
+  Pilih list/tabel bila lebih jelas daripada grid kartu.
 - Pakai ulang komponen di `components/ui` (Button, Modal, StatusBadge, Skeleton, EmptyState)
   sebelum membuat gaya baru.
 

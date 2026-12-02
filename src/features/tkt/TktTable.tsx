@@ -2,6 +2,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
 import type { Program } from '../../lib/supabase';
 import { getTktLabel, isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
+import { stagger } from '../../lib/motion';
 import { TktCheck } from './TktCells';
 
 interface TktTableProps {
@@ -45,9 +46,7 @@ export function TktTable({ programs, onSelect }: TktTableProps) {
                   i === TKT_GROUPS.length - 1 ? 'rounded-r-md' : ''
                 }`}
               >
-                <span className="block px-2 text-sm font-semibold text-gold">
-                  {g.label}
-                </span>
+                <span className="block px-2 text-sm font-semibold text-gold">{g.label}</span>
                 <span className="mt-2 grid grid-cols-3 text-base font-bold text-white lg:text-lg">
                   {TKT_LEVELS.filter((n) => n >= g.start && n <= g.end).map((n) => (
                     <span key={n}>
@@ -61,8 +60,13 @@ export function TktTable({ programs, onSelect }: TktTableProps) {
           </tr>
         </thead>
         <tbody>
-          {programs.map((p) => (
-            <tr key={p.id} onClick={() => onSelect(p.slug)} className="group cursor-pointer">
+          {programs.map((p, i) => (
+            <tr
+              key={p.id}
+              onClick={() => onSelect(p.slug)}
+              style={stagger(i)}
+              className="group animate-rise cursor-pointer"
+            >
               <th
                 scope="row"
                 className="rounded-l-md border-y border-l border-neutral-200 bg-white px-5 py-4 align-middle font-normal transition-colors group-hover:bg-neutral-100"
@@ -97,7 +101,12 @@ export function TktTable({ programs, onSelect }: TktTableProps) {
                       inRange ? 'bg-tkt-range' : 'bg-neutral-100 group-hover:bg-neutral-200'
                     }`}
                   >
-                    {inRange && <TktCheck />}
+                    {inRange && (
+                      <TktCheck
+                        className="animate-check"
+                        style={{ animationDelay: `${300 + Math.min(i, 8) * 120 + n * 55}ms` }}
+                      />
+                    )}
                     <span className="sr-only">
                       TKT {n}: {inRange ? 'Ya' : 'Tidak'}
                     </span>

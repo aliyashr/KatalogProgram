@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { OpenProgramsModal } from '../../features/programs/OpenProgramsModal';
 import { ProgramModal } from '../../features/programs/ProgramModal';
 import { useModalParam } from '../../hooks/useModalParam';
@@ -27,12 +27,16 @@ function UrlModals() {
 }
 
 export function PublicLayout() {
+  // Kunci = pathname saja: animasi masuk halaman tidak terulang saat popup (?program=…) dibuka.
+  const { pathname } = useLocation();
   return (
     <div className="relative isolate flex min-h-screen flex-col">
       <DitjenMotif />
       <SiteHeader />
       <main id="konten" className="flex-1">
-        <Outlet />
+        <div key={pathname} className="animate-rise">
+          <Outlet />
+        </div>
       </main>
       <SiteFooter />
       <UrlModals />

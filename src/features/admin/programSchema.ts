@@ -28,8 +28,6 @@ const optionalUrl = z
   .trim()
   .refine((v) => v === '' || isHttpUrl(v), 'Masukkan URL lengkap yang diawali https://');
 
-const listItem = z.object({ value: z.string() });
-
 /**
  * Nilai form admin. Semua field disimpan sebagai string/boolean (sesuai input HTML)
  * dan baru dikonversi ke tipe kolom DB oleh `toProgramPayload`.
@@ -51,9 +49,10 @@ export const programFormSchema = z
     is_always_open: z.boolean(),
     open_date: optionalDate,
     close_date: optionalDate,
-    goals: z.array(listItem),
-    requirements: z.array(listItem),
-    outputs: z.array(listItem),
+    /** Satu butir per baris (textarea); dipecah jadi array saat disimpan. */
+    goals: z.string(),
+    requirements: z.string(),
+    outputs: z.string(),
     timeline: z.array(
       z.object({
         label: z.string().trim().min(1, 'Nama tahapan wajib diisi.'),
@@ -119,9 +118,9 @@ export const EMPTY_PROGRAM_FORM: ProgramFormValues = {
   is_always_open: false,
   open_date: '',
   close_date: '',
-  goals: [],
-  requirements: [],
-  outputs: [],
+  goals: '',
+  requirements: '',
+  outputs: '',
   timeline: [],
   apply_url: '',
   guide_url: '',
@@ -129,7 +128,7 @@ export const EMPTY_PROGRAM_FORM: ProgramFormValues = {
   sort_order: '0',
 };
 
-const toItems = (list: string[]) => list.map((value) => ({ value }));
+const toLines = (list: string[]) => list.join('\n');
 
 /** Baris DB → nilai form. */
 export function toFormValues(p: Program): ProgramFormValues {
@@ -150,9 +149,9 @@ export function toFormValues(p: Program): ProgramFormValues {
     is_always_open: p.is_always_open,
     open_date: p.open_date ?? '',
     close_date: p.close_date ?? '',
-    goals: toItems(p.goals),
-    requirements: toItems(p.requirements),
-    outputs: toItems(p.outputs),
+    goals: toLines(p.goals),
+    requirements: toLines(p.requirements),
+    outputs: toLines(p.outputs),
     timeline: parseTimeline(p.timeline),
     apply_url: p.apply_url ?? '',
     guide_url: p.guide_url ?? '',
@@ -162,8 +161,20 @@ export function toFormValues(p: Program): ProgramFormValues {
 }
 
 const text = (v: string): string | null => v.trim() || null;
-const list = (items: { value: string }[]): string[] =>
-  items.map((i) => i.value.trim()).filter(Boolean);
+/**
+ * Textarea → array: satu butir per baris. Baris kosong dibuang, dan penanda daftar yang ikut
+ * tertempel ("- ", "• ", "* ", "1. ", "1) ") dihapus agar tidak dobel dengan bullet tampilan.
+ */
+export const list = (text: string): string[] =>
+  text
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^(?:[-•*]|\d+[.)])\s+/, '')
+        .trim(),
+    )
+    .filter(Boolean);
 const level = (v: string): number | null => (/^[1-9]$/.test(v) ? Number(v) : null);
 
 /**

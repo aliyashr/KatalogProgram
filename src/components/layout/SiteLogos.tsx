@@ -14,11 +14,15 @@ export function SiteLogos({ to, label }: SiteLogosProps) {
       <img
         src={logoKemdiktisaintek}
         alt="Kemdiktisaintek"
+        width={828}
+        height={128}
         className="h-6 w-auto min-w-0 shrink object-contain sm:h-8 lg:h-9 2xl:h-10"
       />
       <img
         src={logoRisbang}
         alt="Ditjen Risbang"
+        width={400}
+        height={177}
         className="h-6 w-auto min-w-0 shrink object-contain sm:h-8 lg:h-9 2xl:h-10"
       />
     </Link>

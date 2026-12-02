@@ -104,7 +104,7 @@ export function Modal({ onClose, labelledBy, describedBy, className = '', childr
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-navy-900/40 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 animate-fade overflow-y-auto bg-navy-900/40 backdrop-blur-md">
       <div
         data-testid="modal-backdrop"
         className="flex min-h-full items-center justify-center p-4 sm:p-8"
@@ -119,7 +119,7 @@ export function Modal({ onClose, labelledBy, describedBy, className = '', childr
           aria-describedby={describedBy}
           tabIndex={-1}
           onKeyDown={onPanelKeyDown}
-          className={`relative w-full rounded-2xl bg-white shadow-2xl focus:outline-none ${className}`}
+          className={`relative w-full animate-pop rounded-2xl bg-white shadow-2xl focus:outline-none ${className}`}
         >
           {children}
         </div>

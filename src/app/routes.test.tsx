@@ -38,17 +38,21 @@ describe('routes', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
-  it('rute admin tidak memakai layout publik', () => {
+  it('rute admin (lazy) tidak memakai layout publik', async () => {
     renderAt('/admin/login');
-    expect(screen.getByRole('heading', { name: 'Masuk Admin' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Masuk Admin' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
   });
 
   it.each(['/admin', '/admin/program/baru', '/admin/program/abc'])(
     '%s tanpa sesi → halaman login',
-    (path) => {
+    async (path) => {
       renderAt(path);
-      expect(screen.getByRole('heading', { name: 'Masuk Admin' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Masuk Admin' }, { timeout: 5000 }),
+      ).toBeInTheDocument();
     },
   );
 });

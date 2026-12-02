@@ -84,7 +84,7 @@ export function GuideUpload({ value, onChange, slug, error }: GuideUploadProps) 
         disabled={upload.isPending}
         aria-invalid={message ? true : undefined}
         aria-describedby={message ? 'guide-error' : undefined}
-        className="mt-2 block w-full text-sm text-navy-700 file:mr-3 file:rounded-lg file:border file:border-neutral-200 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-navy-900 file:transition-colors hover:file:bg-neutral-100 disabled:opacity-60"
+        className="mt-2 block w-full text-sm text-navy-700 file:mr-3 file:rounded-lg file:border file:border-navy-900/15 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-navy-900 file:transition-colors hover:file:bg-navy-900/5 disabled:opacity-60"
       />
       <p aria-live="polite" className="mt-1 text-sm text-navy-700">
         {upload.isPending ? 'Mengunggah…' : upload.isSuccess ? 'Berkas terunggah.' : ''}

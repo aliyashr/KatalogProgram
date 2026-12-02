@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession, useSignOut } from '../../features/auth/api';
 import { SiteLogos } from './SiteLogos';
 
@@ -16,6 +16,7 @@ export function AdminLayout() {
   const { session } = useSession();
   const signOut = useSignOut();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [signingOut, setSigningOut] = useState(false);
 
   const onSignOut = async () => {
@@ -26,9 +27,14 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-neutral-200">
+      <header className="border-b border-navy-900/10">
         <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-8 lg:px-12 lg:py-6 2xl:px-[70px]">
-          <SiteLogos to="/admin" label="Beranda admin" />
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <SiteLogos to="/admin" label="Beranda admin" />
+            <span className="shrink-0 rounded-full bg-navy-900 px-3 py-0.5 text-xs font-semibold tracking-wider text-gold">
+              Admin
+            </span>
+          </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 xl:gap-x-8">
             <nav aria-label="Navigasi admin" className="flex items-center gap-6 xl:gap-8">
@@ -47,7 +53,7 @@ export function AdminLayout() {
             </nav>
             <div className="flex items-center gap-4">
               {session?.user.email && (
-                <span className={`${headerText} hidden text-neutral-500 md:inline`}>
+                <span className={`${headerText} hidden text-navy-500 md:inline`}>
                   {session.user.email}
                 </span>
               )}
@@ -55,7 +61,7 @@ export function AdminLayout() {
                 type="button"
                 onClick={() => void onSignOut()}
                 disabled={signingOut}
-                className={`${headerText} rounded-lg border border-neutral-200 px-4 py-1.5 text-black transition-colors hover:bg-neutral-100 disabled:opacity-60`}
+                className={`${headerText} rounded-lg border border-navy-900/15 px-4 py-1.5 text-black transition-colors hover:bg-navy-900/5 disabled:opacity-60`}
               >
                 {signingOut ? 'Keluar…' : 'Keluar'}
               </button>
@@ -64,7 +70,9 @@ export function AdminLayout() {
         </div>
       </header>
       <main id="konten" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
-        <Outlet />
+        <div key={pathname} className="animate-rise">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

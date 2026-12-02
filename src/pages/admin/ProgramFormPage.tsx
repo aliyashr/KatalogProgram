@@ -10,6 +10,7 @@ import { readFlash, type AdminFlashState } from '../../features/admin/flash';
 import { ProgramForm } from '../../features/admin/ProgramForm';
 import { EMPTY_PROGRAM_FORM, toFormValues } from '../../features/admin/programSchema';
 import { useCategories } from '../../features/programs/api';
+import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 
 function Header({ title }: { title: string }) {
   return (
@@ -31,6 +32,7 @@ export function ProgramFormPage() {
   const save = useSaveProgram();
 
   const title = isEdit ? 'Edit program' : 'Tambah program';
+  useDocumentMeta({ title: `Admin · ${title}` });
   const pending = categories.isPending || (isEdit && existing.isPending);
   const failed = categories.isError || (isEdit && existing.isError);
 

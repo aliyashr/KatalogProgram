@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { Program } from '../../lib/supabase';
+import { stagger } from '../../lib/motion';
 import { ProgramRow } from './ProgramRow';
 import { TktHeader } from './TktHeader';
 import { TktTable } from './TktTable';
@@ -68,8 +69,8 @@ export function TktMap({
           <>
             <TktTable programs={programs} onSelect={onSelect} />
             <ul aria-label="Daftar program" className="space-y-3 md:hidden">
-              {programs.map((program) => (
-                <li key={program.id}>
+              {programs.map((program, i) => (
+                <li key={program.id} className="animate-rise" style={stagger(i)}>
                   <ProgramRow program={program} onSelect={onSelect} />
                 </li>
               ))}

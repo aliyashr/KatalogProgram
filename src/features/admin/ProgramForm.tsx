@@ -15,7 +15,7 @@ import { ProgramDetailView } from '../programs/ProgramDetailView';
 import { ProgramModal } from '../programs/ProgramModal';
 import { TktScale } from '../tkt/TktScale';
 import { describeError } from './errors';
-import { adminCardClass, FieldError, hintClass, inputClass, labelClass } from './formStyles';
+import { FieldError, hintClass, inputClass, labelClass } from './formStyles';
 import { GuideUpload } from './GuideUpload';
 import { ListField } from './ListField';
 import {
@@ -40,7 +40,8 @@ interface ProgramFormProps {
 
 type FieldName = keyof ProgramFormValues;
 
-const card = `${adminCardClass} p-5 sm:p-6`;
+/** Section form: tanpa garis tepi, cukup bayangan panel. */
+const card = 'rounded-xl bg-white p-5 shadow-panel sm:p-6';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
@@ -49,7 +50,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h2 id={id} className="text-base font-bold text-navy-900">
         {title}
       </h2>
-      <div className="mt-4 space-y-5">{children}</div>
+      <div className="mt-5 space-y-5">{children}</div>
     </section>
   );
 }
@@ -80,7 +81,7 @@ function PreviewDialogs({
       labelledBy={titleId}
       className="max-w-[1440px] overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy-900/10 px-5 py-3 sm:px-7">
         <h2 id={titleId} className="text-sm font-semibold text-navy-900">
           Pratinjau halaman detail
         </h2>
@@ -204,7 +205,7 @@ export function ProgramForm({
       <form noValidate onSubmit={handleSubmit(onValid, onInvalid)} className="space-y-5">
         <div aria-live="polite">
           {notice && (
-            <p className="rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-navy-900">
+            <p className="rounded-lg bg-white px-4 py-3 text-sm text-navy-900 shadow-panel">
               {notice}
             </p>
           )}
@@ -308,14 +309,14 @@ export function ProgramForm({
           <div>
             <p className="text-sm font-medium text-navy-900">Pratinjau</p>
             {tktIncomplete ? (
-              <p className="mt-2 text-sm text-neutral-500">
+              <p className="mt-2 text-sm text-navy-500">
                 Pilih TKT awal dan akhir untuk melihat skala.
               </p>
             ) : (
               <>
                 <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
                   <span className="font-bold text-navy-900">{getTktLabel(tktPreview)}</span>
-                  <span className="text-neutral-500">{getStageLabel(tktPreview)}</span>
+                  <span className="text-navy-500">{getStageLabel(tktPreview)}</span>
                 </div>
                 <TktScale program={tktPreview} size="md" className="mt-2" />
               </>
@@ -411,22 +412,21 @@ export function ProgramForm({
           <ListField
             name="goals"
             label="Tujuan"
-            itemNoun="tujuan"
-            control={control}
+            placeholder={
+              'Meningkatkan kualitas penelitian dosen\nMendorong publikasi ilmiah bereputasi'
+            }
             register={register}
           />
           <ListField
             name="requirements"
             label="Persyaratan"
-            itemNoun="persyaratan"
-            control={control}
+            placeholder={'Dosen tetap perguruan tinggi\nMemiliki NIDN/NIDK'}
             register={register}
           />
           <ListField
             name="outputs"
             label="Keluaran"
-            itemNoun="keluaran"
-            control={control}
+            placeholder={'Publikasi ilmiah (jurnal, prosiding)\nLaporan akhir'}
             register={register}
           />
           <TimelineField control={control} register={register} errors={errors.timeline} />
@@ -473,7 +473,7 @@ export function ProgramForm({
             />
             <span>
               <span className="block text-sm font-medium text-navy-900">Terbitkan di katalog</span>
-              <span className="block text-xs text-neutral-500">
+              <span className="block text-xs text-navy-500">
                 Bila tidak dicentang, program disimpan sebagai draf dan hanya terlihat oleh admin.
               </span>
             </span>
@@ -496,7 +496,7 @@ export function ProgramForm({
           </div>
         </Section>
 
-        <div className="sticky bottom-0 -mx-4 border-t border-neutral-200 bg-white px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:shadow-card">
+        <div className="sticky bottom-0 -mx-4 bg-white px-4 py-3 shadow-panel sm:mx-0 sm:rounded-xl">
           {submitError && (
             <p
               role="alert"

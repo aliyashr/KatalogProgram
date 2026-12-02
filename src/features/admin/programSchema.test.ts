@@ -115,7 +115,7 @@ describe('toProgramPayload', () => {
       ...valid,
       summary: '  ',
       about: ' Tentang ',
-      goals: [{ value: ' Satu ' }, { value: '' }, { value: 'Dua' }],
+      goals: ' Satu \n\n- Dua\r\n3. Tiga ',
       timeline: [
         { label: 'Tutup', date: '2026-03-31' },
         { label: 'Buka', date: '2026-01-01' },
@@ -132,7 +132,7 @@ describe('toProgramPayload', () => {
       tkt_end: 6,
       open_date: '2026-01-01',
       close_date: '2026-03-31',
-      goals: ['Satu', 'Dua'],
+      goals: ['Satu', 'Dua', 'Tiga'],
       timeline: [
         { label: 'Buka', date: '2026-01-01' },
         { label: 'Tutup', date: '2026-03-31' },

@@ -1,0 +1,15 @@
+# Konfigurasi deploy Netlify. Env var Supabase diisi di UI Netlify, bukan di file ini.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# File ber-hash dari Vite aman di-cache lama.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Pengalihan SPA ada di public/_redirects (ikut tersalin ke dist).

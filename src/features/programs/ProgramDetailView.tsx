@@ -1,9 +1,11 @@
+import { useLocation, useNavigate } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink';
 import type { Program } from '../../lib/supabase';
 import { parseTimeline } from '../../lib/timeline';
 import { getTktLabel } from '../../lib/tkt';
 import { TktScale } from '../tkt/TktScale';
 import { useCategories } from './api';
+import { cameFromOpenPrograms } from './navState';
 import { ApplyCard } from './ApplyCard';
 import { ProgramInfoCard } from './ProgramInfoCard';
 import { ProgramSections } from './ProgramSections';
@@ -14,9 +16,27 @@ export const detailContainer =
 export const detailCard =
   'rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel sm:p-7 lg:p-8';
 
-function CategoryBackLink({ categoryId }: { categoryId: number }) {
+/**
+ * Kembali ke asal: popup "Pendaftaran sedang dibuka" bila detail dibuka dari sana (kembali lewat
+ * riwayat agar popup terbuka lagi persis seperti sebelumnya), selain itu ke halaman kategori.
+ */
+function DetailBackLink({ categoryId }: { categoryId: number }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { data: categories } = useCategories();
   const category = categories?.find((c) => c.id === categoryId);
+
+  if (cameFromOpenPrograms(location.state)) {
+    // `key === 'default'`: tidak ada riwayat di aplikasi ini (mis. dibuka ulang) → buka popupnya langsung.
+    const back = () =>
+      location.key === 'default' ? navigate('/?daftar=dibuka', { replace: true }) : navigate(-1);
+    return (
+      <div className="flex h-10 items-center">
+        <BackLink onClick={back} context="ke daftar pendaftaran yang sedang dibuka" />
+      </div>
+    );
+  }
+
   // Tinggi tetap agar kartu tidak bergeser saat kategori selesai dimuat.
   return (
     <div className="flex h-10 items-center">
@@ -46,7 +66,7 @@ export function ProgramDetailView({ program, preview = false }: ProgramDetailVie
 
   return (
     <div className={detailContainer}>
-      {preview ? <div className="h-10" /> : <CategoryBackLink categoryId={program.category_id} />}
+      {preview ? <div className="h-10" /> : <DetailBackLink categoryId={program.category_id} />}
 
       <section aria-labelledby="program-title" className={detailCard}>
         <h1

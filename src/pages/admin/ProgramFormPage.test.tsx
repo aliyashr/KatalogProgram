@@ -120,9 +120,7 @@ describe('ProgramFormPage (buat baru)', () => {
     );
     const router = renderNew();
     await fillValid(user);
-    await user.click(screen.getByRole('button', { name: '+ Tambah tujuan' }));
-    await user.type(screen.getByLabelText('Tujuan 1'), 'Menghasilkan publikasi');
-    await user.click(screen.getByRole('button', { name: '+ Tambah tujuan' }));
+    await user.type(screen.getByLabelText('Tujuan'), 'Menghasilkan publikasi{Enter}{Enter}');
     await user.click(screen.getByRole('button', { name: 'Simpan' }));
 
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(1);

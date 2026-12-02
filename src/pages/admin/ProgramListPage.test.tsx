@@ -84,13 +84,14 @@ const rowTitles = () =>
   screen.getAllByRole('article').map((card) => within(card).getByRole('heading').textContent);
 
 describe('ProgramListPage', () => {
-  it('kartu menampilkan status, judul, kategori, TKT, dan tanggal diperbarui', () => {
+  it('kartu menampilkan status, judul, kategori, dan tanggal diperbarui (tanpa TKT)', () => {
     renderList();
     const card = screen.getByRole('article', { name: 'BIMA Penelitian Fundamental' });
     expect(within(card).getByText('Dibuka')).toBeInTheDocument();
     expect(within(card).queryByText('/bima-fundamental')).not.toBeInTheDocument();
     expect(within(card).queryByRole('button', { name: /Duplikat/ })).not.toBeInTheDocument();
-    expect(card).toHaveTextContent('Riset Hulu · , TKT 1–3');
+    expect(within(card).getByText('Riset Hulu')).toBeInTheDocument();
+    expect(within(card).queryByText('TKT 1–3')).not.toBeInTheDocument();
     // 20:00 UTC = 13 Maret di Jakarta.
     expect(within(card).getByText('Diperbarui 13 Mar 2026')).toBeInTheDocument();
     expect(within(card).queryByText('Draf')).not.toBeInTheDocument();

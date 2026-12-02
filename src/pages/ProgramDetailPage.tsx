@@ -9,6 +9,7 @@ import {
   ProgramDetailView,
 } from '../features/programs/ProgramDetailView';
 import { NotFoundPage } from './NotFoundPage';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 function LoadingView() {
   return (
@@ -36,6 +37,11 @@ function LoadingView() {
 export function ProgramDetailPage() {
   const { slug } = useParams();
   const { data: program, isPending, isError, refetch, isRefetching } = useProgram(slug);
+  const notFound = !slug || (!isPending && !isError && !program);
+  useDocumentMeta({
+    title: notFound ? 'Halaman tidak ditemukan' : program?.title,
+    description: program?.summary,
+  });
 
   if (!slug) return <NotFoundPage />;
   if (isPending) return <LoadingView />;

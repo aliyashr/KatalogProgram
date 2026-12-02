@@ -7,7 +7,9 @@ import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDaysLeft, getDaysUntilClose } from '../../lib/status';
 import type { Category, Program } from '../../lib/supabase';
+import { stagger } from '../../lib/motion';
 import { useOpenPrograms } from './api';
+import { FROM_OPEN_PROGRAMS } from './navState';
 import { ProgramPreview } from './ProgramPreview';
 
 interface OpenProgramsModalProps {
@@ -46,6 +48,7 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
       <div className="mt-auto pt-6">
         <Link
           to={`/program/${program.slug}`}
+          state={FROM_OPEN_PROGRAMS}
           aria-label={`Detail ${program.title}`}
           className="flex min-h-11 w-full items-center justify-center rounded-lg bg-gold px-5 py-2.5 font-semibold text-navy-900 transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900"
         >
@@ -130,8 +133,8 @@ export function OpenProgramsModal({ onClose }: OpenProgramsModalProps) {
           aria-label="Program yang sedang dibuka"
           className={`${ROW} snap-x snap-mandatory scroll-px-5 sm:scroll-px-7`}
         >
-          {items.map(({ category, program }) => (
-            <li key={program.id} className="flex">
+          {items.map(({ category, program }, i) => (
+            <li key={program.id} className="flex animate-rise" style={stagger(i, 120, 250)}>
               <ProgramCard program={program} category={category} />
             </li>
           ))}

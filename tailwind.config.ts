@@ -52,6 +52,47 @@ export default {
         card: '0 1px 3px rgba(11, 31, 58, 0.08), 0 1px 2px rgba(11, 31, 58, 0.04)',
         // Bayangan panel halaman detail agar tiap bagian terpisah jelas dari latar.
         panel: '0 6px 20px rgba(11, 31, 58, 0.08), 0 1px 3px rgba(11, 31, 58, 0.06)',
+        // Kartu yang disorot: sedikit terangkat.
+        lift: '0 14px 30px rgba(11, 31, 58, 0.12), 0 2px 6px rgba(11, 31, 58, 0.06)',
+      },
+      // Animasi masuk; semuanya dimatikan oleh prefers-reduced-motion di index.css.
+      keyframes: {
+        rise: {
+          from: { opacity: '0', transform: 'translateY(28px)', filter: 'blur(6px)' },
+          to: { opacity: '1', transform: 'none', filter: 'none' },
+        },
+        fade: {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        pop: {
+          from: { opacity: '0', transform: 'translateY(40px) scale(0.92)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        drop: {
+          from: { opacity: '0', transform: 'translateY(-12px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        check: {
+          from: { opacity: '0', transform: 'scale(0.3) rotate(-25deg)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        slide: {
+          from: { opacity: '0', transform: 'translateX(-20px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+      },
+      animation: {
+        // Halaman baru & butir daftar (dipakai dengan jeda bertingkat lewat `stagger()`).
+        rise: 'rise 750ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        fade: 'fade 400ms ease-out backwards',
+        // Panel modal: sedikit memantul di akhir.
+        pop: 'pop 600ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards',
+        drop: 'drop 350ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        // Centang TKT muncul satu per satu.
+        check: 'check 500ms cubic-bezier(0.34, 1.6, 0.64, 1) backwards',
+        // Baris yang masuk dari kiri (daftar level TKT di beranda).
+        slide: 'slide 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
       },
       maxWidth: {
         page: '1920px',

@@ -5,7 +5,9 @@ import { CategoryCard } from '../features/categories/CategoryCard';
 import { useCategories, useProgramCountByCategory } from '../features/programs/api';
 import { OpenProgramsButton } from '../features/programs/OpenProgramsButton';
 import { TktExplainer } from '../features/tkt/TktExplainer';
+import { stagger } from '../lib/motion';
 import { useModalParam } from '../hooks/useModalParam';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 function CategoryGrid() {
   const categories = useCategories();
@@ -43,9 +45,10 @@ function CategoryGrid() {
 
   return (
     <>
-      {categories.data.map((category) => (
+      {categories.data.map((category, i) => (
         <CategoryCard
           key={category.id}
+          style={stagger(i, 130, 200)}
           category={category}
           programCount={counts.data ? (counts.data[category.id] ?? 0) : undefined}
         />
@@ -56,10 +59,11 @@ function CategoryGrid() {
 
 export function HomePage() {
   const modal = useModalParam();
+  useDocumentMeta({});
 
   return (
     <section className="mx-auto w-full max-w-page px-4 pb-20 pt-10 sm:px-8 lg:pb-28 lg:pt-24">
-      <h1 className="text-center text-[26px] leading-tight text-navy-900 sm:text-4xl lg:text-[44px]">
+      <h1 className="animate-rise text-center text-[26px] leading-tight text-navy-900 sm:text-4xl lg:text-[44px]">
         <span className="block font-bold">PROGRAM PENDANAAN</span>
         <span className="block font-normal">RISET DAN PENGEMBANGAN</span>
       </h1>
@@ -68,7 +72,7 @@ export function HomePage() {
         <CategoryGrid />
       </div>
 
-      <div className="mt-10 flex justify-center lg:mt-16">
+      <div className="mt-10 flex animate-rise justify-center lg:mt-16" style={stagger(0, 0, 750)}>
         <OpenProgramsButton onClick={() => modal.open('daftar', 'dibuka')} />
       </div>
 

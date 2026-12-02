@@ -119,6 +119,31 @@ describe('HomePage', () => {
     expect(router.state.location.search).toBe('');
   });
 
+  it('detail dari popup pendaftaran → Kembali membuka lagi popup itu, bukan halaman kategori', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await user.click(screen.getByRole('button', { name: /Pendaftaran sedang dibuka/ }));
+    const list = screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' });
+    await user.click(within(list).getByRole('link', { name: 'Detail Program A' }));
+
+    expect(router.state.location.pathname).toBe('/program/program-a');
+    expect(screen.getByRole('heading', { level: 1, name: 'Program A' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Kembali ke Riset Hulu/ })).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Kembali ke daftar pendaftaran yang sedang dibuka' }),
+    );
+    expect(router.state.location.pathname).toBe('/');
+    expect(router.state.location.search).toBe('?daftar=dibuka');
+    expect(screen.getByRole('dialog', { name: 'Pendaftaran sedang dibuka' })).toBeInTheDocument();
+
+    // Menutup popup setelah kembali tetap mengarah ke beranda bersih.
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(router.state.location.search).toBe('');
+  });
+
   it('tombol Back browser menutup modal', async () => {
     const user = userEvent.setup();
     const router = renderAt('/');

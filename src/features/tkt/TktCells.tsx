@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export function CheckIcon({ className = '' }: { className?: string }) {
   return (
     <svg
@@ -16,10 +18,11 @@ export function CheckIcon({ className = '' }: { className?: string }) {
 }
 
 /** Tanda TKT yang termasuk rentang program: lingkaran navy berisi centang. */
-export function TktCheck({ className = '' }: { className?: string }) {
+export function TktCheck({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
     <span
       aria-hidden="true"
+      style={style}
       className={`inline-flex h-7 w-7 items-center justify-center rounded-full bg-navy-900 text-white ${className}`}
     >
       <CheckIcon className="h-4 w-4" />

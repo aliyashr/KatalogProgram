@@ -14,7 +14,7 @@ export function OpenProgramsButton({ onClick }: OpenProgramsButtonProps) {
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className="inline-flex min-h-12 max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-gold px-6 py-2.5 text-center text-base font-semibold text-navy-900 transition-colors hover:brightness-95 sm:flex-nowrap sm:px-7 sm:text-xl"
+      className="inline-flex min-h-12 max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-gold px-6 py-2.5 text-center text-base font-semibold text-navy-900 transition-[filter,transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lift hover:brightness-95 active:translate-y-0 sm:flex-nowrap sm:px-7 sm:text-xl"
     >
       <span>Pendaftaran sedang dibuka</span>
       {count !== undefined && (

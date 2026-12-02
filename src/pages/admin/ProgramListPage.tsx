@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { PlusIcon } from '../../features/programs/infoIcons';
 import { buttonClass } from '../../components/ui/buttonStyles';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
@@ -13,6 +14,7 @@ import { adminCardClass, inputClass, labelClass } from '../../features/admin/for
 import { ProgramCardList } from '../../features/admin/ProgramCardList';
 import { useCategories } from '../../features/programs/api';
 import type { Program } from '../../lib/supabase';
+import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 
 interface DeleteDialogProps {
   program: Program;
@@ -62,9 +64,13 @@ function DeleteDialog({ program, onClose, onDeleted }: DeleteDialogProps) {
 
 function LoadingTable() {
   return (
-    <div role="status" aria-label="Memuat daftar program" className="space-y-2">
-      {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-14 w-full rounded-lg" />
+    <div
+      role="status"
+      aria-label="Memuat daftar program"
+      className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+    >
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <Skeleton key={i} className="h-48 w-full rounded-xl" />
       ))}
     </div>
   );
@@ -76,6 +82,7 @@ export function ProgramListPage() {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [toDelete, setToDelete] = useState<Program | null>(null);
+  useDocumentMeta({ title: 'Admin · Daftar program' });
   const [notice, setNotice] = useState<string | undefined>(() => readFlash(location.state));
 
   const query = params.get('q') ?? '';
@@ -101,21 +108,22 @@ export function ProgramListPage() {
         <div>
           <h1 className="text-2xl font-bold text-navy-900">Program</h1>
           {programs.data && (
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-navy-500">
               {visible.length === total
                 ? `${total} program`
                 : `${visible.length} dari ${total} program`}
             </p>
           )}
         </div>
-        <Link to="/admin/program/baru" className={buttonClass('primary')}>
+        <Link to="/admin/program/baru" className={buttonClass('accent')}>
+          <PlusIcon />
           Tambah program
         </Link>
       </div>
 
       <div aria-live="polite">
         {notice && (
-          <p className="mt-5 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-navy-900">
+          <p className="mt-5 rounded-lg bg-white px-4 py-3 text-sm text-navy-900 shadow-panel">
             {notice}
           </p>
         )}

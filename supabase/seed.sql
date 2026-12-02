@@ -13,7 +13,7 @@ insert into public.categories (id, slug, name, description, sort_order) values
       'Program yang berfokus pada riset fundamental dan pengembangan pengetahuan dasar.', 1),
   (2, 'riset-hilir',   'Riset Hilir',
       'Program yang berfokus pada riset terapan, pengembangan prototipe, hilirisasi, dan pemanfaatan hasil riset.', 2),
-  (3, 'pengabdian',    'Pengabdian',
+  (3, 'pengabdian',    'Pengabdian kepada Masyarakat',
       'Program yang berfokus pada penerapan hasil riset dan kontribusi kepada masyarakat.', 3),
   (4, 'talenta-riset', 'Talenta Riset',
       'Program yang berfokus pada pengembangan kapasitas, kompetensi, dan ekosistem talenta riset.', 4)
