@@ -32,7 +32,7 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
   return (
     <article
       aria-labelledby={`open-${program.slug}`}
-      className={`${CARD_WIDTH} flex flex-col rounded-2xl bg-white p-5 shadow-panel sm:p-6`}
+      className={`${CARD_WIDTH} flex flex-col rounded-2xl border-2 border-gold bg-white p-5 shadow-panel sm:p-6`}
     >
       <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-navy-500">
         {category.name}
@@ -128,7 +128,7 @@ export function OpenProgramsModal({ onClose }: OpenProgramsModalProps) {
       ) : (
         <ul
           aria-label="Program yang sedang dibuka"
-          className={`${ROW} snap-x snap-mandatory scroll-px-5 bg-neutral-100 sm:scroll-px-7`}
+          className={`${ROW} snap-x snap-mandatory scroll-px-5 sm:scroll-px-7`}
         >
           {items.map(({ category, program }) => (
             <li key={program.id} className="flex">

@@ -51,12 +51,12 @@ export function ProgramDetailView({ program, preview = false }: ProgramDetailVie
       <section aria-labelledby="program-title" className={detailCard}>
         <h1
           id="program-title"
-          className="text-2xl font-bold leading-tight text-navy-900 sm:text-3xl"
+          className="text-xl font-bold leading-tight text-navy-900 sm:text-2xl"
         >
           {program.title}
         </h1>
-        <p className="mt-2 text-lg text-navy-700 sm:text-2xl">{getTktLabel(program)}</p>
-        <TktScale program={program} size="lg" className="mt-5" />
+        <p className="mt-1 text-base text-navy-700 sm:text-lg">{getTktLabel(program)}</p>
+        <TktScale program={program} size="lg" className="mt-4" />
       </section>
 
       <div

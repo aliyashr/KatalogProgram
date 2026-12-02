@@ -8,6 +8,26 @@ export const TKT_GROUPS = [
 
 export const TKT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
+/** Ringkasan tiap kelompok TKT untuk penjelasan di beranda. */
+export const TKT_GROUP_SUMMARY: Record<TktGroup['key'], string> = {
+  fundamental: 'Menemukan dan membuktikan prinsip dasar serta konsep teknologi.',
+  terapan: 'Memvalidasi komponen dan prototipe, dari laboratorium hingga lingkungan yang relevan.',
+  produk: 'Menguji sistem utuh di lingkungan sebenarnya hingga terbukti dapat dioperasikan.',
+};
+
+/** Arti tiap level TKT, diringkas dari definisi TKT (Permenristekdikti No. 42/2016). */
+export const TKT_LEVEL_DESCRIPTION: Record<number, string> = {
+  1: 'Prinsip dasar teknologi diteliti dan dilaporkan',
+  2: 'Konsep dan aplikasi teknologi dirumuskan',
+  3: 'Konsep dibuktikan secara analitis dan eksperimental',
+  4: 'Komponen divalidasi di laboratorium',
+  5: 'Komponen divalidasi di lingkungan yang relevan',
+  6: 'Prototipe didemonstrasikan di lingkungan yang relevan',
+  7: 'Prototipe sistem didemonstrasikan di lingkungan sebenarnya',
+  8: 'Sistem lengkap dan lolos uji di lingkungan sebenarnya',
+  9: 'Sistem terbukti berhasil dalam operasi nyata',
+};
+
 export type TktGroup = (typeof TKT_GROUPS)[number];
 
 export type TktInput = Pick<Program, 'tkt_start' | 'tkt_end'>;

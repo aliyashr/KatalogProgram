@@ -121,24 +121,18 @@ describe('CategoryPage', () => {
     renderAt('/kategori/riset-hulu');
     const table = screen.getByRole('table');
     for (const label of ['Riset Fundamental', 'Riset Terapan', 'Pengembangan Produk']) {
-      expect(within(table).getByRole('columnheader', { name: label })).toBeInTheDocument();
+      expect(
+        within(table).getByRole('columnheader', { name: new RegExp(`^${label}`) }),
+      ).toBeInTheDocument();
     }
-    expect(within(table).getByRole('columnheader', { name: 'TKT 9' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'Program' })).toBeInTheDocument();
 
     const row = within(table).getByRole('row', { name: /Penelitian Reguler BIMA/ });
     expect(row).toHaveTextContent('TKT 1–4');
     const cells = within(row).getAllByRole('cell');
-    expect(cells.map((c) => c.textContent)).toEqual([
-      'Ya',
-      'Ya',
-      'Ya',
-      'Ya',
-      'Tidak',
-      'Tidak',
-      'Tidak',
-      'Tidak',
-      'Tidak',
-    ]);
+    expect(cells.map((c) => c.textContent)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `TKT ${n}: ${n <= 4 ? 'Ya' : 'Tidak'}`),
+    );
   });
 
   it('klik baris membuka popup; Detail menuju halaman detail; Back browser menutup popup', async () => {

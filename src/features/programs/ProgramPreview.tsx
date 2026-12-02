@@ -19,7 +19,7 @@ const STYLES = {
   modal: {
     title: 'text-xl font-bold leading-tight text-navy-900 sm:text-2xl lg:text-3xl',
     summary: 'mt-3 text-sm leading-relaxed text-neutral-500 sm:text-base lg:text-lg',
-    tkt: 'text-sm font-bold text-navy-900 lg:text-base',
+    tkt: 'rounded-full bg-navy-900 px-3 py-0.5 text-sm font-semibold text-white',
     stage: 'text-xs text-neutral-500 sm:text-sm lg:text-base',
     scale: 'md',
     goalsTitle: 'text-sm font-bold text-navy-900 lg:text-base',
@@ -28,7 +28,7 @@ const STYLES = {
   card: {
     title: 'text-lg font-bold leading-snug text-navy-900',
     summary: 'mt-3 line-clamp-4 text-sm leading-relaxed text-neutral-500',
-    tkt: 'text-sm font-bold text-navy-900',
+    tkt: 'rounded-full bg-navy-900 px-2.5 py-0.5 text-xs font-semibold text-white',
     stage: 'text-xs text-neutral-500',
     scale: 'sm',
     goalsTitle: 'text-sm font-bold text-navy-900',
@@ -68,7 +68,7 @@ export function ProgramPreview({
         </p>
       )}
 
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className={s.tkt}>{getTktLabel(program)}</p>
         {variant === 'modal' && <p className={s.stage}>{getStageLabel(program)}</p>}
       </div>

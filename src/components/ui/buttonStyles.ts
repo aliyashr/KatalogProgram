@@ -1,4 +1,4 @@
-export type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'secondary' | 'accent';
 
 const base =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
@@ -6,6 +6,8 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-navy-900 text-white hover:bg-navy-700',
   secondary: 'border border-neutral-200 bg-white text-navy-900 hover:bg-neutral-100',
+  // Gold untuk aksi utama yang perlu menonjol (teks selalu navy).
+  accent: 'bg-gold text-navy-900 hover:brightness-95',
 };
 
 /** Kelas tombol — dipakai juga untuk `<Link>`/`<a>` yang tampil seperti tombol. */

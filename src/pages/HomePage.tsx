@@ -4,6 +4,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { CategoryCard } from '../features/categories/CategoryCard';
 import { useCategories, useProgramCountByCategory } from '../features/programs/api';
 import { OpenProgramsButton } from '../features/programs/OpenProgramsButton';
+import { TktExplainer } from '../features/tkt/TktExplainer';
 import { useModalParam } from '../hooks/useModalParam';
 
 function CategoryGrid() {
@@ -70,6 +71,8 @@ export function HomePage() {
       <div className="mt-10 flex justify-center lg:mt-16">
         <OpenProgramsButton onClick={() => modal.open('daftar', 'dibuka')} />
       </div>
+
+      <TktExplainer className="mx-auto mt-16 max-w-[1440px] lg:mt-24" />
     </section>
   );
 }

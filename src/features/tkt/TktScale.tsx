@@ -39,13 +39,13 @@ function TktMiniBar({ program, className = '' }: Omit<TktScaleProps, 'size'>) {
 function GroupLabels({ program }: { program: TktInput }) {
   const touched = getTktGroups(program);
   return (
-    <span aria-hidden="true" className="mt-3 grid grid-cols-9 gap-1.5 sm:gap-3 lg:gap-4">
+    <span aria-hidden="true" className="mt-2 grid grid-cols-9 gap-1.5 sm:gap-2.5 lg:gap-3">
       {TKT_GROUPS.map((g) => {
         const isTouched = touched.some((t) => t.key === g.key);
         return (
           <span
             key={g.key}
-            className={`col-span-3 text-center text-xs leading-snug sm:text-sm lg:text-base ${
+            className={`col-span-3 text-center text-xs leading-snug sm:text-sm ${
               isTouched ? 'font-semibold text-navy-900' : 'text-neutral-500'
             }`}
           >
@@ -65,13 +65,13 @@ function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>)
       <span
         role="img"
         aria-label={`${getTktLabel(program)} pada skala TKT 1 sampai 9`}
-        className="grid grid-cols-9 gap-1.5 sm:gap-3 lg:gap-4"
+        className="grid grid-cols-9 gap-1.5 sm:gap-2.5 lg:gap-3"
       >
         {LEVELS.map((n) => (
           <span
             key={n}
             aria-hidden="true"
-            className={`flex h-11 items-center justify-center rounded-lg text-base font-semibold sm:h-14 sm:text-xl lg:text-2xl ${
+            className={`flex h-10 items-center justify-center rounded-lg text-sm font-semibold sm:h-11 sm:text-base lg:text-lg ${
               isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS
             }`}
           >

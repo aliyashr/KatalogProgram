@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { Program } from '../../lib/supabase';
-import { useProgram } from './api';
+import { useCategories, useProgram } from './api';
 import { ProgramPreview } from './ProgramPreview';
 
 type ProgramModalProps = {
@@ -53,6 +53,8 @@ export function ProgramModal({
   const isPending = !given && query.isPending;
   const isError = !given && query.isError;
   const { refetch, isRefetching } = query;
+  const { data: categories } = useCategories();
+  const category = categories?.find((c) => c.id === program?.category_id);
 
   return (
     <Modal
@@ -62,7 +64,13 @@ export function ProgramModal({
       className="max-w-2xl p-5 sm:p-7 lg:w-2/3 lg:max-w-none lg:p-10"
     >
       <div className="mb-3 flex items-center justify-between gap-4">
-        {onBack ? <BackLink onClick={onBack} context="ke daftar" /> : <span />}
+        {onBack ? (
+          <BackLink onClick={onBack} context="ke daftar" />
+        ) : (
+          <p className="text-xs font-semibold uppercase tracking-wider text-navy-500 sm:text-sm">
+            {category?.name}
+          </p>
+        )}
         <CloseButton onClick={onClose} className="-mr-2 shrink-0" />
       </div>
 
@@ -103,17 +111,17 @@ export function ProgramModal({
         <ProgramPreview program={program} titleId={titleId} descId={descId} />
       )}
 
-      <div className="-mx-5 mt-6 flex flex-col-reverse gap-3 border-t border-neutral-200 px-5 pt-4 sm:-mx-7 sm:flex-row sm:justify-end sm:px-7 lg:-mx-10 lg:mt-8 lg:px-10 lg:pt-6">
+      <div className="-mx-5 -mb-5 mt-6 flex flex-col-reverse gap-3 rounded-b-2xl border-t border-neutral-200 bg-neutral-100 px-5 py-4 sm:-mx-7 sm:-mb-7 sm:flex-row sm:justify-end sm:px-7 lg:-mx-10 lg:-mb-10 lg:mt-8 lg:px-10 lg:py-6">
         <Button variant="secondary" onClick={onClose}>
           Tutup
         </Button>
         {program && onDetail && (
-          <Button onClick={onDetail} className="sm:min-w-40">
+          <Button variant="accent" onClick={onDetail} className="sm:min-w-40">
             Detail
           </Button>
         )}
         {program && !onDetail && (
-          <Link to={`/program/${program.slug}`} className={buttonClass('primary', 'sm:min-w-40')}>
+          <Link to={`/program/${program.slug}`} className={buttonClass('accent', 'sm:min-w-40')}>
             Detail
           </Link>
         )}

@@ -24,12 +24,15 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 - Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
   tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
   dan digulir horizontal, tiap kartu punya tombol Detail (gold). Header popup putih (judul
-  navy, jumlah program tebal), kartu tanpa border ber-`shadow-panel`, tanpa nama tahapan TKT.
+  navy, jumlah program tebal), latar daftar putih, kartu berborder gold (2px) + `shadow-panel`, tanpa nama tahapan TKT.
 - Pengecualian lain: peta TKT di halaman kategori (mockup 02/03) berupa tabel simetris
   (`features/tkt/TktTable`, desktop): kolom kiri judul + "TKT 1–4" (tanpa nama tahapan) + chip status soft,
-  header navy-900 (label kelompok gold, angka putih), rentang tiap program digambar sebagai satu
-  kapsul biru lembut `tkt.range` #E6ECF5 yang bersambung + lingkaran navy bercentang per level,
-  tanpa garis vertikal di badan tabel, panel ber-`shadow-panel`. Mobile: kartu dengan `TktScale`.
+  baris terpisah, kolom menyatu (`border-separate border-spacing-x-0 border-spacing-y-2`), tiap
+  baris satu strip bersudut kecil `rounded-md` dengan garis tipis hanya di awal kelompok 1/4/7:
+  header satu strip navy-900 ("Program" di tengah; tiap kelompok: label gold + angka putih di
+  bawahnya), sel dalam rentang biru lembut
+  `tkt.range` #E6ECF5 + lingkaran navy bercentang, di luar rentang abu #F4F5F7; panel putih
+  `rounded-xl` ber-`shadow-panel`. Mobile: kartu dengan `TktScale`.
   Tanpa nomor urut, bar mini, atau simbol tambahan. Fungsinya membandingkan TKT antarprogram.
 - Kolom kanan halaman detail program (atas permintaan pemilik produk): kartu info berikon (Unit
   pengelola, Pendanaan, Durasi, Kanal usulan; Penyelenggara tidak ditampilkan), kartu Jadwal

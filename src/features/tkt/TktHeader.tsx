@@ -10,7 +10,7 @@ export function TktHeader({ titleId }: { titleId: string }) {
         {TKT_MAP_TITLE}
       </h2>
       <p className="flex items-center gap-2 text-sm text-neutral-500">
-        <span className="inline-flex h-8 w-12 items-center justify-center rounded-full bg-tkt-range">
+        <span className="inline-flex h-8 w-10 items-center justify-center rounded-md bg-tkt-range">
           <TktCheck className="h-5 w-5 [&>svg]:h-3 [&>svg]:w-3" />
         </span>
         TKT yang dapat diajukan

@@ -85,6 +85,16 @@ describe('HomePage', () => {
     );
   });
 
+  it('menampilkan penjelasan singkat TKT: tiga kelompok dan arti level 1–9', () => {
+    renderAt('/');
+    const section = screen.getByRole('region', { name: 'Apa itu TKT?' });
+    for (const name of ['Riset Fundamental', 'Riset Terapan', 'Pengembangan Produk']) {
+      expect(within(section).getByRole('heading', { name })).toBeInTheDocument();
+    }
+    expect(within(section).getAllByRole('listitem')).toHaveLength(9);
+    expect(section).toHaveTextContent('Prinsip dasar teknologi diteliti dan dilaporkan');
+  });
+
   it('popup pendaftaran langsung berisi kartu ringkasan program, lalu tutup', async () => {
     const user = userEvent.setup();
     const router = renderAt('/');

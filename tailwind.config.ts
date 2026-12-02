@@ -7,6 +7,8 @@ export default {
     extend: {
       colors: {
         gold: '#F5B800',
+        // Latar lembut bernada gold (kartu kelompok TKT di beranda); teks di atasnya navy.
+        'gold-soft': '#FEF6DC',
         navy: {
           900: '#0B1F3A',
           800: '#13294B',
