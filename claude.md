@@ -1,7 +1,7 @@
 # Katalog Program Riset dan Pengembangan — Ditjen Risbang
 
 ## Tujuan
-Rewrite website katalog program (versi lama: HTML statis di `legacy/`) menjadi React SPA
+Rewrite website katalog program (versi lama: HTML statis, sudah dihapus dari repo; lihat riwayat git) menjadi React SPA
 dengan Supabase sebagai database + auth admin. Nilai utama produk: pengguna memahami
 hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
 
@@ -20,7 +20,7 @@ hubungan program dengan Tingkat Kesiapterapan Teknologi (TKT) 1–9.
   error, hover, focus, mobile) dengan gaya yang konsisten.
 - Warna di mockup masih low-fi (abu/kuning wireframe) — ikuti layout-nya, BUKAN warnanya.
   Kartu & panel: putih dengan border `#E5E7EB`, bukan abu. Warna ikuti design token di bawah.
-- Header/nav, logo, dan footer ikuti mockup; ambil aset dari `legacy/`.
+- Header/nav, logo, dan footer ikuti mockup; aset logo ada di `src/assets/logos/`.
 - Pengecualian atas permintaan pemilik produk: popup "Pendaftaran sedang dibuka" (mockup 05) bukan
   tabel, melainkan kartu ringkasan program (isi = popup program, mockup 04) yang disusun ke samping
   dan digulir horizontal, tiap kartu punya tombol Detail (gold). Header popup putih (judul
