@@ -5,7 +5,7 @@ kategori, membandingkan rentang Tingkat Kesiapterapan Teknologi (TKT) 1–9, dan
 pengajuan. Pengelola mengubah data lewat halaman admin (`/admin`).
 
 Stack: Vite + React 18 + TypeScript, React Router, Tailwind CSS, Supabase (database + auth),
-TanStack Query, Vitest.
+TanStack Query.
 
 ## Setup lokal
 
@@ -21,7 +21,6 @@ npm run dev                 # http://localhost:5173
 | --- | --- |
 | `npm run dev` | Server pengembangan |
 | `npm run lint` | ESLint |
-| `npm run test` | Vitest (tidak menyentuh Supabase asli) |
 | `npm run build` | Type-check + build produksi ke `dist/` |
 | `npm run preview` | Menyajikan hasil build secara lokal |
 
@@ -94,6 +93,6 @@ src/
   lib/         supabase client, status, tkt, tanggal
   hooks/       useModalParam, useDocumentMeta
   pages/       halaman publik dan admin/ (admin di-lazy-load sebagai chunk terpisah)
-supabase/      migrasi, seed, uji RLS manual
+supabase/      migrasi dan seed
 docs/          setup Supabase, deploy Cloudflare Pages
 ```

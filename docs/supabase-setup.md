@@ -11,8 +11,6 @@ File terkait:
 | `supabase/migrations/0003_status_override.sql` | Kolom `status_override` (status dipaksa admin) |
 | `supabase/migrations/0004_program_schemes.sql` | Kolom `schemes` (skema & ruang lingkup program) |
 | `supabase/seed.sql` | 4 kategori, 5 program dari legacy, 16 program **data contoh** (keempat kategori) |
-| `supabase/tests/rls_manual.sql` | Query uji manual RLS untuk SQL Editor |
-| `supabase/tests/local_stub.sql` | Stub Supabase untuk menguji SQL di PostgreSQL biasa |
 
 ---
 
@@ -122,7 +120,7 @@ Siapkan dua user di Authentication → Users:
 - satu user yang sudah didaftarkan di `admins` (`<ADMIN_UUID>`)
 - satu user biasa yang tidak ada di `admins` (`<BIASA_UUID>`)
 
-Buka `supabase/tests/rls_manual.sql`, ganti kedua placeholder, lalu jalankan **per blok** di SQL Editor. Setiap blok diakhiri `rollback`, jadi tidak ada data yang tersimpan.
+Jalankan query di bawah di SQL Editor setelah mengganti kedua placeholder, **per blok**. Setiap blok diakhiri `rollback`, jadi tidak ada data yang tersimpan.
 
 Inti ujinya:
 
@@ -173,43 +171,6 @@ curl -s -i "$SUPABASE_URL/rest/v1/programs" \
   -H "Content-Type: application/json" \
   -d '{"slug":"uji-rest","category_id":1,"title":"Uji"}'
 ```
-
----
-
-## 8. Menguji SQL secara lokal (tanpa menyentuh project remote)
-
-### Opsi A — PostgreSQL lokal biasa (cara yang dipakai saat fase 2)
-
-Butuh PostgreSQL ≥ 15 (`psql`, `initdb`, `pg_ctl`). Contoh di Git Bash, membuat cluster sementara di port terpisah:
-
-```bash
-PG="/c/Program Files/PostgreSQL/18/bin"
-"$PG/initdb" -D /tmp/katalog-pg -U postgres -A trust -E UTF8 --locale=C
-"$PG/pg_ctl" -D /tmp/katalog-pg -o "-p 54329" -l /tmp/katalog-pg.log start
-
-PSQL="$PG/psql -h localhost -p 54329 -U postgres -d postgres -v ON_ERROR_STOP=1"
-$PSQL -f supabase/tests/local_stub.sql              # stub auth/storage/role Supabase
-$PSQL -1 -f supabase/migrations/0001_init.sql       # -1 = satu transaksi
-$PSQL -1 -f supabase/seed.sql
-$PSQL -1 -f supabase/seed.sql                       # uji seed bisa diulang
-
-# selesai
-"$PG/pg_ctl" -D /tmp/katalog-pg stop && rm -rf /tmp/katalog-pg
-```
-
-Kalau tidak ada error, SQL valid secara sintaks dan semua constraint/RLS terpasang. Untuk uji RLS lokal, buat dua baris di `auth.users` (yang satu dimasukkan ke `admins`), lalu jalankan blok-blok di `rls_manual.sql` dengan UUID tersebut.
-
-Keterbatasan: stub hanya meniru bagian Supabase yang dipakai migrasi. Hasil di Supabase asli tetap perlu dicek (Opsi B atau langkah 7).
-
-### Opsi B — Supabase CLI lokal (Docker)
-
-```bash
-npx supabase init          # sekali
-npx supabase start         # menjalankan stack Supabase di Docker
-npx supabase db reset      # menerapkan migrations/* lalu seed.sql
-```
-
-Studio lokal ada di <http://localhost:54323>. Jalankan `rls_manual.sql` di SQL Editor-nya.
 
 ---
 

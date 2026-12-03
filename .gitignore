@@ -26,3 +26,9 @@ playwright.config.ts
 .env.test.example
 supabase/config.jsonc
 supabase/.gitignore
+
+# Tes (dijalankan lokal saja, tidak untuk repo)
+*.test.ts
+*.test.tsx
+src/test/
+supabase/tests/
