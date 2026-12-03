@@ -6,13 +6,7 @@ import { CloseButton } from '../../components/ui/CloseButton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import {
-  formatDaysLeft,
-  getDaysUntilClose,
-  getProgramStatus,
-  getStatusLabel,
-} from '../../lib/status';
+import { formatDaysLeft, getDaysUntilClose, getStatusLabel } from '../../lib/status';
 import type { Category, Program } from '../../types/models';
 import { stagger } from '../../lib/motion';
 import { getTktLabel } from '../../lib/tkt';
@@ -68,11 +62,8 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
         {program.title}
       </h3>
       <div className="flex flex-wrap content-start items-center gap-x-3 gap-y-1 pt-2">
-        <StatusBadge
-          status={getProgramStatus(program)}
-          label={getStatusLabel(program)}
-          variant="soft"
-        />
+        {/* Tenggat cukup teks gelap tanpa chip, sama seperti tabel TKT. */}
+        <span className="text-sm text-navy-900">{getStatusLabel(program)}</span>
         <DaysLeft program={program} />
       </div>
       <div className="pt-3">
@@ -106,7 +97,10 @@ function ProgramCard({ program, category }: { program: Program; category: Catego
           to={`/program/${program.slug}`}
           state={FROM_OPEN_PROGRAMS}
           aria-label={`Detail ${program.title}`}
-          className={buttonClass('secondary', 'w-full whitespace-nowrap border-navy-900 px-3 text-base')}
+          className={buttonClass(
+            'secondary',
+            'w-full whitespace-nowrap border-navy-900 px-3 text-base',
+          )}
         >
           Detail
         </Link>

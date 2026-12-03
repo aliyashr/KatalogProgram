@@ -80,8 +80,8 @@ export function TktTable({ programs }: TktTableProps) {
                   {p.title}
                 </Link>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {/* Status cukup teks abu, tanpa chip, agar kolom program tidak ramai. */}
-                  <span className="text-sm text-neutral-500">{getStatusLabel(p)}</span>
+                  {/* Status cukup teks gelap, tanpa chip, agar kolom program tidak ramai. */}
+                  <span className="text-sm text-navy-900">{getStatusLabel(p)}</span>
                   {/* Petunjuk muncul saat baris disorot; tempatnya selalu ada agar baris tidak bergeser. */}
                   <span
                     aria-hidden="true"
