@@ -9,7 +9,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!url || !anonKey) {
   throw new Error(
-    'VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY belum diisi. Lihat docs/supabase-setup.md.',
+    'VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY belum diisi. Lihat README.md.',
   );
 }
 

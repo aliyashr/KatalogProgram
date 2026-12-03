@@ -32,3 +32,7 @@ supabase/.gitignore
 *.test.tsx
 src/test/
 supabase/tests/
+
+# Panduan internal
+docs/deploy-cloudflare.md
+docs/supabase-setup.md

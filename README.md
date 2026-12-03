@@ -44,7 +44,7 @@ tabel `admins` di database, bukan oleh frontend.
 
 ## Supabase
 
-Langkah lengkap ada di [`docs/supabase-setup.md`](docs/supabase-setup.md). Ringkasnya:
+Langkah:
 
 1. Buat project Supabase, catat URL dan anon key.
 2. Jalankan semua file di `supabase/migrations/` berurutan (`0001_…`, `0002_…`), lalu `supabase/seed.sql` di SQL Editor.
@@ -71,7 +71,7 @@ Mencabut akses: `delete from public.admins where user_id = '<USER_UID>';`
 
 ## Deploy ke Cloudflare Pages
 
-Langkah lengkap ada di [`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md). Ringkasnya:
+Langkah:
 
 - Build command: `npm run build`
 - Build output directory: `dist`
@@ -94,5 +94,4 @@ src/
   hooks/       useModalParam, useDocumentMeta
   pages/       halaman publik dan admin/ (admin di-lazy-load sebagai chunk terpisah)
 supabase/      migrasi dan seed
-docs/          setup Supabase, deploy Cloudflare Pages
 ```
