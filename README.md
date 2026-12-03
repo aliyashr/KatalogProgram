@@ -6,7 +6,7 @@ pengajuan. Pengelola mengubah data lewat halaman admin (`/admin`).
 
 Stack: Vite + React 18 + TypeScript, React Router, Tailwind CSS, TanStack Query (frontend);
 Express 5 + Prisma + PostgreSQL (backend). Semuanya di-hosting sendiri. Panduan pemasangan di
-server ada di [docs/deploy-server.md](docs/deploy-server.md).
+server ada di [DEPLOY.md](DEPLOY.md).
 
 ## Setup lokal
 
@@ -15,7 +15,7 @@ Butuh Node.js 20.19+ (disarankan 22) dan PostgreSQL 14+.
 ```bash
 npm install                     # sekaligus `prisma generate`
 # buat .env berisi DATABASE_URL=postgresql://USER:PASS@localhost:5432/katalog dan NODE_ENV=development
-#   (variabel lain: lihat docs/deploy-server.md)
+#   (variabel lain: lihat DEPLOY.md)
 npm run db:migrate:dev          # buat tabel di database lokal
 npm run db:seed                 # 4 kategori
 npx tsx server/cli/create-admin.ts admin@contoh.go.id   # akun admin lokal

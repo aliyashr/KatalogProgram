@@ -1,9 +1,9 @@
 # Menjalankan aplikasi + PostgreSQL dengan Docker Compose.
-#   1. Buat .env (contoh di docs/deploy-server.md), isi POSTGRES_PASSWORD dan APP_ORIGIN.
+#   1. Buat .env (contoh di DEPLOY.md), isi POSTGRES_PASSWORD dan APP_ORIGIN.
 #   2. docker compose up -d --build
 #   3. docker compose exec app node dist-server/server/cli/create-admin.js admin@instansi.go.id
 # Aplikasi mendengarkan di 127.0.0.1:3000; pasang reverse proxy HTTPS (Nginx) di depannya.
-# Lihat docs/deploy-server.md.
+# Lihat DEPLOY.md.
 
 services:
   db:

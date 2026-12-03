@@ -22,11 +22,8 @@ test-results/
 # File lokal yang tidak perlu ada di repo
 CLAUDE.md
 claude.md
-docs/mockups/
-docs/prompts/
 
 # QA lokal (tidak untuk repo)
-docs/qa/
 e2e/
 scripts/
 playwright.config.ts
@@ -42,5 +39,6 @@ server/test/
 supabase/tests/
 
 # Panduan internal
-docs/deploy-cloudflare.md
-docs/supabase-setup.md
+
+# Dokumen internal (mockup, prompt, QA). Panduan pemasangan ada di DEPLOY.md.
+docs/
