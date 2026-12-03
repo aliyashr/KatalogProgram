@@ -5,15 +5,15 @@ kategori, membandingkan rentang Tingkat Kesiapterapan Teknologi (TKT) 1–9, dan
 pengajuan. Pengelola mengubah data lewat halaman admin (`/admin`).
 
 Stack: Vite + React 18 + TypeScript, React Router, Tailwind CSS, Supabase (database + auth),
-TanStack Query, Vitest. Aturan desain dan domain ada di [`CLAUDE.md`](CLAUDE.md).
+TanStack Query, Vitest.
 
 ## Setup lokal
 
-Butuh Node.js 20 atau lebih baru (Netlify memakai 22).
+Butuh Node.js 20 atau lebih baru (deploy memakai 22).
 
 ```bash
 npm install
-cp .env.example .env        # lalu isi dua variabel di bawah
+# buat file .env di root project berisi dua variabel di bawah
 npm run dev                 # http://localhost:5173
 ```
 
@@ -32,8 +32,15 @@ npm run dev                 # http://localhost:5173
 | `VITE_SUPABASE_URL` | Project URL, mis. `https://<PROJECT_REF>.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | **anon public** key |
 
+Isi file `.env` (tidak ikut ke repo, sudah ada di `.gitignore`):
+
+```
+VITE_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon public key>
+```
+
 Keduanya diambil dari Supabase → **Project Settings → API**. Frontend hanya memakai anon key.
-**Jangan** menaruh `service_role` key di `.env`, repo, atau Netlify. Hak tulis diatur oleh RLS dan
+**Jangan** menaruh `service_role` key di `.env`, repo, atau Cloudflare. Hak tulis diatur oleh RLS dan
 tabel `admins` di database, bukan oleh frontend.
 
 ## Supabase
@@ -63,24 +70,17 @@ Akun admin dibuat manual. Login saja tidak cukup: user harus terdaftar di tabel 
 
 Mencabut akses: `delete from public.admins where user_id = '<USER_UID>';`
 
-## Deploy ke Netlify
+## Deploy ke Cloudflare Pages
 
-Konfigurasi build sudah ada di [`netlify.toml`](netlify.toml):
+Langkah lengkap ada di [`docs/deploy-cloudflare.md`](docs/deploy-cloudflare.md). Ringkasnya:
 
 - Build command: `npm run build`
-- Publish directory: `dist`
-- Node: 22
-
-Langkah:
-
-1. Netlify → **Add new site → Import an existing project**, pilih repo ini. Pengaturan build
-   terbaca otomatis dari `netlify.toml`.
-2. **Site configuration → Environment variables**: tambahkan `VITE_SUPABASE_URL` dan
-   `VITE_SUPABASE_ANON_KEY`. Variabel ini dibaca saat build, jadi lakukan **Trigger deploy**
-   setelah mengubahnya.
-3. Routing SPA ditangani [`public/_redirects`](public/_redirects) (`/* /index.html 200`), sehingga
-   URL seperti `/program/<slug>` bisa dibuka langsung dan di-refresh.
-4. Di Supabase → **Authentication → URL Configuration**, isi **Site URL** dengan domain Netlify.
+- Build output directory: `dist`
+- Environment variable: `NODE_VERSION=22`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+  (dibaca saat build, jadi deploy ulang setelah mengubahnya)
+- Routing SPA ditangani [`public/_redirects`](public/_redirects) (`/* /index.html 200`), sehingga
+  URL seperti `/program/<slug>` bisa dibuka langsung dan di-refresh.
+- Di Supabase → **Authentication → URL Configuration**, isi **Site URL** dengan domain Cloudflare.
 
 `public/robots.txt` menutup `/admin` dari mesin pencari.
 
@@ -95,5 +95,5 @@ src/
   hooks/       useModalParam, useDocumentMeta
   pages/       halaman publik dan admin/ (admin di-lazy-load sebagai chunk terpisah)
 supabase/      migrasi, seed, uji RLS manual
-docs/          mockup, setup Supabase, prompt per fase
+docs/          setup Supabase, deploy Cloudflare Pages
 ```

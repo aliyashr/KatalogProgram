@@ -4,6 +4,25 @@ coverage
 *.local
 .env
 .env.*
-!.env.example
+
 .DS_Store
 supabase/.temp/
+
+# Playwright
+playwright-report/
+test-results/
+
+# File lokal yang tidak perlu ada di repo
+CLAUDE.md
+claude.md
+docs/mockups/
+docs/prompts/
+
+# QA lokal (tidak untuk repo)
+docs/qa/
+e2e/
+scripts/
+playwright.config.ts
+.env.test.example
+supabase/config.jsonc
+supabase/.gitignore

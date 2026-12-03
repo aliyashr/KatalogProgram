@@ -169,10 +169,3 @@ npx wrangler pages deploy dist --project-name=katalog-program
 Catatan: dengan cara ini **tidak ada** deploy otomatis saat `git push`; setiap update
 harus menjalankan ulang ketiga perintah di atas. Untuk pemakaian rutin, cara GitHub
 (Langkah 2–5) lebih praktis.
-
----
-
-## Catatan tentang Netlify
-
-Repo ini juga punya `netlify.toml` dari rencana deploy sebelumnya. File itu **tidak
-dibaca** Cloudflare dan tidak mengganggu, jadi boleh dibiarkan.
