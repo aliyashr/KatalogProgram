@@ -1,0 +1,98 @@
+// Skema database Katalog Program Riset dan Pengembangan.
+//
+// Nama field sengaja snake_case (sama dengan nama kolom) agar bentuk JSON API identik
+// dengan tipe `Program`/`Category` di frontend.
+//
+// CHECK constraint & trigger `updated_at` tidak bisa dinyatakan di Prisma; keduanya ditulis
+// manual di prisma/migrations/0001_init/migration.sql. Jangan hapus saat membuat migrasi baru.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../server/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// 4 kategori tetap: riset-hulu, riset-hilir, pengabdian, talenta-riset.
+model Category {
+  id          Int       @id @db.SmallInt
+  slug        String    @unique
+  name        String
+  description String?
+  sort_order  Int       @default(0)
+  programs    Program[]
+
+  @@map("categories")
+}
+
+/// Program pendanaan. Status pendaftaran dihitung dari tanggal (Asia/Jakarta), tidak disimpan.
+model Program {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String    @unique
+  category_id     Int       @db.SmallInt
+  category        Category  @relation(fields: [category_id], references: [id], onDelete: Restrict)
+  title           String
+  /// Deskripsi singkat untuk kartu/popup.
+  summary         String?
+  /// Deskripsi detail.
+  about           String?
+  goals           String[]  @default([])
+  requirements    String[]  @default([])
+  outputs         String[]  @default([])
+  /// Tidak lagi dikelola admin; dibiarkan untuk data lama.
+  org             String?
+  unit            String?
+  funding_source  String?
+  /// Tidak lagi dikelola admin; dibiarkan untuk data lama.
+  funding_detail  String?
+  duration        String?
+  channel         String?
+  tkt_start       Int?      @db.SmallInt
+  tkt_end         Int?      @db.SmallInt
+  open_date       DateTime? @db.Date
+  close_date      DateTime? @db.Date
+  is_always_open  Boolean   @default(false)
+  apply_url       String?
+  guide_url       String?
+  /// [{ label: string, date: "YYYY-MM-DD" }]
+  timeline        Json      @default("[]")
+  is_published    Boolean   @default(false)
+  sort_order      Int       @default(0)
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+  /// Diisi trigger `programs_set_updated_at`.
+  updated_at      DateTime  @default(now()) @db.Timestamptz(6)
+  /// 'open' | 'soon' | 'closed'; NULL = otomatis dari tanggal.
+  status_override String?
+  /// [{ name, tkt_start, tkt_end, scopes: [{ slug, name, description, outputs[], requirements[] }] }]
+  schemes         Json      @default("[]")
+
+  @@index([category_id, sort_order], map: "programs_category_sort_idx")
+  @@map("programs")
+}
+
+/// Akun admin. Dibuat lewat CLI di server (`npm run admin:create`), tidak ada pendaftaran publik.
+model Admin {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Selalu disimpan huruf kecil.
+  email         String    @unique
+  password_hash String
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  sessions      Session[]
+
+  @@map("admins")
+}
+
+/// Sesi login admin. `id` = SHA-256 dari token di cookie (token mentah tidak disimpan).
+model Session {
+  id         String   @id
+  admin_id   String   @db.Uuid
+  admin      Admin    @relation(fields: [admin_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  expires_at DateTime @db.Timestamptz(6)
+
+  @@index([admin_id])
+  @@map("sessions")
+}
