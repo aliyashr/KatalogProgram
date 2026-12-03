@@ -14,7 +14,8 @@ Butuh Node.js 20.19+ (disarankan 22) dan PostgreSQL 14+.
 
 ```bash
 npm install                     # sekaligus `prisma generate`
-cp .env.example .env            # isi DATABASE_URL; untuk lokal NODE_ENV=development, kosongkan APP_ORIGIN
+# buat .env berisi DATABASE_URL=postgresql://USER:PASS@localhost:5432/katalog dan NODE_ENV=development
+#   (variabel lain: lihat docs/deploy-server.md)
 npm run db:migrate:dev          # buat tabel di database lokal
 npm run db:seed                 # 4 kategori
 npx tsx server/cli/create-admin.ts admin@contoh.go.id   # akun admin lokal

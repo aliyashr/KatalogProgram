@@ -4,7 +4,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   DATABASE_URL: z
     .string()
-    .min(1, 'DATABASE_URL belum diisi. Lihat .env.example.')
+    .min(1, 'DATABASE_URL belum diisi. Lihat docs/deploy-server.md.')
     .refine((v) => v.startsWith('postgres'), 'DATABASE_URL harus berupa URL PostgreSQL.'),
   PORT: z.coerce.number().int().positive().default(3000),
   /** Folder penyimpanan file unggahan (Panduan PDF). Harus di luar folder build. */

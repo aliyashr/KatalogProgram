@@ -25,7 +25,22 @@ admin tidak berfungsi lewat HTTP biasa.
 
 ## Environment variable
 
-Salin `.env.example` menjadi `.env` lalu isi. File `.env` jangan di-commit atau dibagikan.
+Buat file `.env` di folder aplikasi dengan isi berikut, lalu ganti nilainya. File `.env` jangan
+di-commit atau dibagikan.
+
+```ini
+# Tanpa Docker: postgresql://USER:PASSWORD@HOST:5432/NAMA_DB (Docker: abaikan, pakai POSTGRES_PASSWORD)
+DATABASE_URL=postgresql://katalog:ganti-password@localhost:5432/katalog
+# Docker: password Postgres di container, huruf dan angka saja
+POSTGRES_PASSWORD=ganti-dengan-password-acak
+APP_ORIGIN=https://katalog.example.go.id
+NODE_ENV=production
+PORT=3000
+UPLOAD_DIR=./uploads
+TRUST_PROXY=1
+```
+
+Penjelasan tiap variabel:
 
 | Nama | Wajib | Isi |
 | --- | --- | --- |
@@ -40,7 +55,7 @@ Salin `.env.example` menjadi `.env` lalu isi. File `.env` jangan di-commit atau 
 ## A. Docker Compose
 
 ```bash
-cp .env.example .env              # isi POSTGRES_PASSWORD dan APP_ORIGIN
+# buat .env (lihat Environment variable), isi POSTGRES_PASSWORD dan APP_ORIGIN
 docker compose up -d --build      # build image, jalankan Postgres + aplikasi
 docker compose logs -f app        # harus muncul "Server berjalan di http://localhost:3000"
 ```
@@ -77,7 +92,7 @@ docker compose up -d --build
 2. Di folder aplikasi:
 
    ```bash
-   cp .env.example .env     # isi DATABASE_URL, APP_ORIGIN, dst.
+   # buat .env (lihat Environment variable), isi DATABASE_URL, APP_ORIGIN, dst.
    npm ci
    npm run build            # build situs (dist/) dan server (dist-server/)
    npm run db:migrate       # buat/terapkan tabel

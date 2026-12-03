@@ -5,7 +5,6 @@ coverage
 *.local
 .env
 .env.*
-!.env.example
 
 # Prisma client hasil generate (dibuat ulang lewat `prisma generate` / postinstall)
 server/generated/
