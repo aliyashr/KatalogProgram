@@ -6,7 +6,7 @@ import {
   type ProgramStatus,
   type StatusInput,
 } from '../../lib/status';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { CalendarIcon, DownloadIcon, PlusIcon } from './infoIcons';
 
 type ApplyCardProgram = Pick<StatusInput, 'status_override'> &

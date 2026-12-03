@@ -5,7 +5,8 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import logoRisbang from '../../assets/logos/logo-risbang.webp';
 import { Button } from '../../components/ui/Button';
-import { signIn, useSession } from '../../features/auth/api';
+import { ApiError } from '../../lib/api';
+import { useAdminSession, useSignIn } from '../../features/auth/api';
 import type { LoginLocationState } from '../../features/auth/RequireAdmin';
 import {
   adminCardClass,
@@ -23,12 +24,9 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 function describeLoginError(error: unknown): string {
-  const message = error instanceof Error ? error.message : '';
-  if (/invalid login credentials/i.test(message)) return 'Email atau kata sandi salah.';
-  if (/email not confirmed/i.test(message)) return 'Email akun ini belum dikonfirmasi.';
-  if (/rate limit|too many/i.test(message))
-    return 'Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.';
-  if (error instanceof TypeError || /failed to fetch|network/i.test(message))
+  // 400/401/429: pesan server sudah berbahasa Indonesia (mis. "Email atau kata sandi salah.").
+  if (error instanceof ApiError && error.status < 500) return error.message;
+  if (error instanceof TypeError)
     return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
   return 'Gagal masuk. Coba lagi beberapa saat lagi.';
 }
@@ -41,8 +39,9 @@ function readState(state: unknown): LoginLocationState {
 export function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { from, notice } = readState(location.state);
-  const { session, loading } = useSession();
+  const { from } = readState(location.state);
+  const session = useAdminSession();
+  const signIn = useSignIn();
   const [submitError, setSubmitError] = useState<string | null>(null);
   useDocumentMeta({ title: 'Masuk Admin' });
   const {
@@ -56,8 +55,8 @@ export function LoginPage() {
 
   const target = from?.startsWith('/admin') ? from : '/admin';
 
-  // Sudah login → biarkan RequireAdmin yang memastikan keanggotaan admin.
-  if (!loading && session && !isSubmitting) return <Navigate to={target} replace />;
+  // Sudah login → langsung ke halaman admin.
+  if (session.data && !isSubmitting) return <Navigate to={target} replace />;
 
   const onSubmit = async (values: LoginValues) => {
     setSubmitError(null);
@@ -69,7 +68,7 @@ export function LoginPage() {
     }
   };
 
-  const alert = submitError ?? (notice === 'not-admin' ? NOT_ADMIN_MESSAGE : null);
+  const alert = submitError;
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
@@ -136,6 +135,3 @@ export function LoginPage() {
     </main>
   );
 }
-
-const NOT_ADMIN_MESSAGE =
-  'Akun tersebut tidak terdaftar sebagai admin, jadi sesi telah diakhiri. Masuk dengan akun admin.';

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BackLink } from '../../components/ui/BackLink';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { parseSchemes } from '../../lib/schemes';
 import { parseTimeline } from '../../lib/timeline';
 import { getTktLabel } from '../../lib/tkt';

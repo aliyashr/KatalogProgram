@@ -13,7 +13,7 @@ import { filterPrograms } from '../../features/admin/filterPrograms';
 import { adminCardClass, inputClass, labelClass } from '../../features/admin/formStyles';
 import { ProgramCardList } from '../../features/admin/ProgramCardList';
 import { useCategories } from '../../features/programs/api';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 
 interface DeleteDialogProps {

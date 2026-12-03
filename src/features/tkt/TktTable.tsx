@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getProgramStatus, getStatusLabel } from '../../lib/status';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { getTktEndpoints, isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
 import { stagger } from '../../lib/motion';
 import { TktCheck } from './TktCells';

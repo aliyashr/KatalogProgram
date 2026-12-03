@@ -1,31 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { todayInJakarta, type IsoDate } from '../../lib/date';
 import { getProgramStatus } from '../../lib/status';
-import { supabase, type Category, type Program } from '../../lib/supabase';
+import { api, getOrNull } from '../../lib/api';
+import type { Category, Program } from '../../types/models';
 import { categoryKeys, programKeys } from './queryKeys';
 
 export { categoryKeys, programKeys };
 
 export type OpenProgramGroup = { category: Category; programs: Program[] };
 
-async function fetchCategories(): Promise<Category[]> {
-  const { data, error } = await supabase.from('categories').select('*').order('sort_order');
-  if (error) throw error;
-  return data;
-}
+const fetchCategories = (): Promise<Category[]> => api.get<Category[]>('/api/categories');
 
-// Semua query publik hanya mengambil program yang sudah punya TKT. Data lama yang TKT-nya
+// Server hanya mengembalikan program yang terbit DAN sudah punya TKT. Data lama yang TKT-nya
 // belum diisi disembunyikan sampai dilengkapi lewat admin (tidak ada tampilan "Lintas TKT").
-async function fetchPublishedPrograms(): Promise<Program[]> {
-  const { data, error } = await supabase
-    .from('programs')
-    .select('*')
-    .eq('is_published', true)
-    .not('tkt_start', 'is', null)
-    .order('sort_order');
-  if (error) throw error;
-  return data;
-}
+const fetchPublishedPrograms = (): Promise<Program[]> => api.get<Program[]>('/api/programs');
 
 export function useCategories() {
   return useQuery({ queryKey: categoryKeys.all, queryFn: fetchCategories });
@@ -35,15 +23,8 @@ export function useCategory(slug: string | undefined) {
   return useQuery({
     queryKey: categoryKeys.detail(slug ?? ''),
     enabled: !!slug,
-    queryFn: async (): Promise<Category | null> => {
-      const { data, error } = await supabase
-        .from('categories')
-        .select('*')
-        .eq('slug', slug ?? '')
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: (): Promise<Category | null> =>
+      getOrNull<Category>(`/api/categories/${encodeURIComponent(slug ?? '')}`),
   });
 }
 
@@ -66,21 +47,8 @@ export function useProgramsByCategory(slug: string | undefined) {
   return useQuery({
     queryKey: programKeys.byCategory(slug ?? ''),
     enabled: !!slug,
-    queryFn: async (): Promise<Program[]> => {
-      const { data, error } = await supabase
-        .from('programs')
-        .select('*, categories!inner(slug)')
-        .eq('categories.slug', slug ?? '')
-        .eq('is_published', true)
-        .not('tkt_start', 'is', null)
-        .order('sort_order');
-      if (error) throw error;
-      return data.map((row) => {
-        const program: Program & { categories?: unknown } = { ...row };
-        delete program.categories;
-        return program;
-      });
-    },
+    queryFn: (): Promise<Program[]> =>
+      api.get<Program[]>(`/api/programs?category=${encodeURIComponent(slug ?? '')}`),
   });
 }
 
@@ -88,17 +56,8 @@ export function useProgram(slug: string | undefined) {
   return useQuery({
     queryKey: programKeys.detail(slug ?? ''),
     enabled: !!slug,
-    queryFn: async (): Promise<Program | null> => {
-      const { data, error } = await supabase
-        .from('programs')
-        .select('*')
-        .eq('slug', slug ?? '')
-        .eq('is_published', true)
-        .not('tkt_start', 'is', null)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: (): Promise<Program | null> =>
+      getOrNull<Program>(`/api/programs/${encodeURIComponent(slug ?? '')}`),
   });
 }
 

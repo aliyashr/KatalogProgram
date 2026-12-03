@@ -1,4 +1,4 @@
-import type { Program } from './supabase';
+import type { Program } from '../types/models';
 
 export const TKT_GROUPS = [
   { key: 'fundamental', label: 'Riset Fundamental', start: 1, end: 3 },

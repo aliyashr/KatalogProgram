@@ -13,7 +13,7 @@ import {
   getProgramStatus,
   getStatusLabel,
 } from '../../lib/status';
-import type { Category, Program } from '../../lib/supabase';
+import type { Category, Program } from '../../types/models';
 import { stagger } from '../../lib/motion';
 import { getTktLabel } from '../../lib/tkt';
 import { TktScale } from '../tkt/TktScale';

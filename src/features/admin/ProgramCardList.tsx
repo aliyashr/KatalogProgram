@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { formatDateIdShort, todayInJakarta } from '../../lib/date';
 import { getProgramStatus } from '../../lib/status';
-import type { Category, Program } from '../../lib/supabase';
+import type { Category, Program } from '../../types/models';
 import { hasTkt } from '../../lib/tkt';
 import { stagger } from '../../lib/motion';
 import { adminCardClass } from './formStyles';

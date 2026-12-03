@@ -4,94 +4,72 @@ Katalog program pendanaan riset Ditjen Risbang Kemdiktisaintek. Pengunjung melih
 kategori, membandingkan rentang Tingkat Kesiapterapan Teknologi (TKT) 1–9, dan membuka tautan
 pengajuan. Pengelola mengubah data lewat halaman admin (`/admin`).
 
-Stack: Vite + React 18 + TypeScript, React Router, Tailwind CSS, Supabase (database + auth),
-TanStack Query.
+Stack: Vite + React 18 + TypeScript, React Router, Tailwind CSS, TanStack Query (frontend);
+Express 5 + Prisma + PostgreSQL (backend). Semuanya di-hosting sendiri. Panduan pemasangan di
+server ada di [docs/deploy-server.md](docs/deploy-server.md).
 
 ## Setup lokal
 
-Butuh Node.js 20 atau lebih baru (deploy memakai 22).
+Butuh Node.js 20.19+ (disarankan 22) dan PostgreSQL 14+.
 
 ```bash
-npm install
-# buat file .env di root project berisi dua variabel di bawah
-npm run dev                 # http://localhost:5173
+npm install                     # sekaligus `prisma generate`
+cp .env.example .env            # isi DATABASE_URL; untuk lokal NODE_ENV=development, kosongkan APP_ORIGIN
+npm run db:migrate:dev          # buat tabel di database lokal
+npm run db:seed                 # 4 kategori
+npx tsx server/cli/create-admin.ts admin@contoh.go.id   # akun admin lokal
+
+npm run dev:server              # API di http://localhost:3000 (atau PORT di .env)
+npm run dev                     # situs di http://localhost:5173 (meneruskan /api ke PORT yang sama)
 ```
 
 | Perintah | Fungsi |
 | --- | --- |
-| `npm run dev` | Server pengembangan |
+| `npm run dev` / `npm run dev:server` | Server pengembangan frontend / backend |
 | `npm run lint` | ESLint |
-| `npm run build` | Type-check + build produksi ke `dist/` |
-| `npm run preview` | Menyajikan hasil build secara lokal |
+| `npm run test` | Vitest: tes frontend + backend (backend butuh database tes, lihat di bawah) |
+| `npm run build` | Prisma generate, type-check, build situs (`dist/`) dan server (`dist-server/`) |
+| `npm start` | Menjalankan hasil build (situs + API dalam satu proses) |
+| `npm run db:migrate:dev` | Membuat migrasi baru dari `prisma/schema.prisma` (lokal) |
+| `npm run db:migrate` | Menerapkan migrasi (server) |
+| `npm run admin:create -- <email>` | Membuat admin atau mengganti kata sandinya (setelah build) |
 
-## Environment variable
+## Database
 
-| Nama | Isi |
-| --- | --- |
-| `VITE_SUPABASE_URL` | Project URL, mis. `https://<PROJECT_REF>.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | **anon public** key |
+Skema ada di [prisma/schema.prisma](prisma/schema.prisma), migrasi di `prisma/migrations/`.
+Aturan domain ditegakkan juga di database (CHECK constraint di migrasi `0001_init`), misalnya
+TKT 1–9 dengan awal ≤ akhir, format slug, dan urutan tanggal. Prisma tidak bisa menulis CHECK,
+jadi saat membuat migrasi baru jangan hapus bagian SQL manual tersebut.
 
-Isi file `.env` (tidak ikut ke repo, sudah ada di `.gitignore`):
+Tes backend memakai database terpisah yang **di-reset setiap kali tes jalan**. Isi
+`.env.test` dengan `DATABASE_URL=postgresql://USER:PASS@localhost:5432/katalog_test`.
+Tes menolak jalan bila host bukan lokal atau nama database tidak berakhiran `_test`.
 
-```
-VITE_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon public key>
-```
+## Keamanan
 
-Keduanya diambil dari Supabase → **Project Settings → API**. Frontend hanya memakai anon key.
-**Jangan** menaruh `service_role` key di `.env`, repo, atau Cloudflare. Hak tulis diatur oleh RLS dan
-tabel `admins` di database, bukan oleh frontend.
-
-## Supabase
-
-Langkah:
-
-1. Buat project Supabase, catat URL dan anon key.
-2. Jalankan semua file di `supabase/migrations/` berurutan (`0001_…`, `0002_…`), lalu `supabase/seed.sql` di SQL Editor.
-3. Matikan sign-up publik: **Authentication → Sign In / Providers → Allow new users to sign up** = off.
-4. Buat akun admin (lihat bagian berikut).
-5. Setelah ada migrasi baru, generate ulang tipe: `npx supabase gen types typescript --project-id <PROJECT_REF> --schema public > src/types/database.ts`.
-
-## Menambah admin
-
-Akun admin dibuat manual. Login saja tidak cukup: user harus terdaftar di tabel `admins`.
-
-1. Supabase → **Authentication → Users → Add user → Create new user**. Isi email dan password,
-   centang **Auto Confirm User**.
-2. Salin **User UID** user tersebut.
-3. Di **SQL Editor**, jalankan:
-
-   ```sql
-   insert into public.admins (user_id) values ('<USER_UID>');
-   ```
-
-4. Admin bisa masuk lewat tautan "Masuk admin" di footer atau langsung ke `/admin/login`.
-
-Mencabut akses: `delete from public.admins where user_id = '<USER_UID>';`
-
-## Deploy ke Cloudflare Pages
-
-Langkah:
-
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Environment variable: `NODE_VERSION=22`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
-  (dibaca saat build, jadi deploy ulang setelah mengubahnya)
-- Routing SPA ditangani [`public/_redirects`](public/_redirects) (`/* /index.html 200`), sehingga
-  URL seperti `/program/<slug>` bisa dibuka langsung dan di-refresh.
-- Di Supabase → **Authentication → URL Configuration**, isi **Site URL** dengan domain Cloudflare.
+- Admin login dengan email + kata sandi (hash Argon2id). Sesi disimpan di cookie httpOnly,
+  `SameSite=Lax`, dan `Secure` di produksi.
+- Akun admin hanya dibuat lewat CLI di server; tidak ada pendaftaran publik.
+- Setiap endpoint `/api/admin/*` memeriksa sesi di database. Request yang mengubah data wajib
+  berasal dari origin situs sendiri (proteksi CSRF).
+- Endpoint publik hanya mengembalikan program yang terbit dan sudah punya rentang TKT.
+- Unggahan hanya menerima PDF (dicek dari isi file) maksimal 10 MB.
 
 `public/robots.txt` menutup `/admin` dari mesin pencari.
 
 ## Struktur singkat
 
 ```
-src/
+src/           frontend (React)
   app/         router & providers
-  components/  layout (header, footer, layout publik/admin) dan ui (Button, Modal, ...)
+  components/  layout dan ui (Button, Modal, ...)
   features/    categories, programs, tkt, auth, admin (komponen + hooks data di api.ts)
-  lib/         supabase client, status, tkt, tanggal
-  hooks/       useModalParam, useDocumentMeta
-  pages/       halaman publik dan admin/ (admin di-lazy-load sebagai chunk terpisah)
-supabase/      migrasi dan seed
+  lib/         klien API, status, tkt, tanggal, slug, skema (sebagian dipakai juga oleh server)
+  pages/       halaman publik dan admin/ (admin di-lazy-load)
+  types/       models.ts: bentuk data API
+server/        backend Express
+  routes/      public, auth, admin, guides (unggah PDF)
+  auth/        password, sesi, middleware, pembatas login
+  cli/         create-admin, import-from-supabase
+prisma/        schema, migrasi, seed
 ```

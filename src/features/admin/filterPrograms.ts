@@ -1,4 +1,4 @@
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 
 function normalize(s: string): string {
   return s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();

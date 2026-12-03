@@ -1,4 +1,4 @@
-import type { Json } from '../types/database';
+import type { Json } from '../types/models';
 import { pickFreeSlug, slugify } from './slug';
 
 /**

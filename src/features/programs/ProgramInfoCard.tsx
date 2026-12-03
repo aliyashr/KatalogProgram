@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { BuildingIcon, ChannelIcon, ClockIcon, FundingIcon } from './infoIcons';
 
 type InfoProgram = Pick<Program, 'unit' | 'funding_source' | 'duration' | 'channel'>;

@@ -1,9 +1,17 @@
 node_modules
 dist
+dist-server
 coverage
 *.local
 .env
 .env.*
+!.env.example
+
+# Prisma client hasil generate (dibuat ulang lewat `prisma generate` / postinstall)
+server/generated/
+
+# File unggahan (Panduan PDF) saat dev
+uploads/
 
 .DS_Store
 supabase/.temp/
@@ -31,6 +39,7 @@ supabase/.gitignore
 *.test.ts
 *.test.tsx
 src/test/
+server/test/
 supabase/tests/
 
 # Panduan internal

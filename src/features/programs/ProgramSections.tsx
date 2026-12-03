@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 
 type SectionsProgram = Pick<Program, 'about' | 'summary' | 'goals' | 'requirements' | 'outputs'>;
 

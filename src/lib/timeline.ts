@@ -1,5 +1,5 @@
 import type { IsoDate } from './date';
-import type { Json } from '../types/database';
+import type { Json } from '../types/models';
 
 export interface TimelineItem {
   label: string;

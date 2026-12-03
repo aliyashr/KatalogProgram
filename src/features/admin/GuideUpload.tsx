@@ -7,21 +7,22 @@ interface GuideUploadProps {
   /** guide_url saat ini ('' bila belum ada). */
   value: string;
   onChange: (url: string) => void;
-  /** Dipakai sebagai folder di bucket agar berkas mudah ditelusuri. */
+  /** Dipakai sebagai nama folder di server agar berkas mudah ditelusuri. */
   slug: string;
   error?: string;
 }
 
 function fileName(url: string): string {
   try {
-    const last = new URL(url).pathname.split('/').pop() ?? '';
+    // URL lengkap (lama) atau path unggahan relatif (/uploads/guides/...).
+    const last = new URL(url, window.location.origin).pathname.split('/').pop() ?? '';
     return decodeURIComponent(last).replace(/^\d+-/, '') || url;
   } catch {
     return url;
   }
 }
 
-/** Unggah PDF panduan ke bucket `guides`, lalu isi `guide_url` dengan URL publiknya. */
+/** Unggah PDF panduan ke server, lalu isi `guide_url` dengan path-nya (/uploads/guides/...). */
 export function GuideUpload({ value, onChange, slug, error }: GuideUploadProps) {
   const upload = useUploadGuide();
   const [localError, setLocalError] = useState<string | null>(null);

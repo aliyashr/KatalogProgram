@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useSession, useSignOut } from '../../features/auth/api';
+import { useAdminSession, useSignOut } from '../../features/auth/api';
 import { useScrollTopOnNavigate } from '../../hooks/useScrollTopOnNavigate';
 import { SiteLogos } from './SiteLogos';
 
@@ -14,7 +14,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 /** Kerangka halaman admin: logo yang sama dengan situs publik + menu admin. */
 export function AdminLayout() {
-  const { session } = useSession();
+  const { data: admin } = useAdminSession();
   const signOut = useSignOut();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -54,9 +54,9 @@ export function AdminLayout() {
               </Link>
             </nav>
             <div className="flex items-center gap-4">
-              {session?.user.email && (
+              {admin?.email && (
                 <span className={`${headerText} hidden text-navy-500 md:inline`}>
-                  {session.user.email}
+                  {admin.email}
                 </span>
               )}
               <button

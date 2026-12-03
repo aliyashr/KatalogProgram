@@ -8,7 +8,7 @@ import { CloseButton } from '../../components/ui/CloseButton';
 import { Modal } from '../../components/ui/Modal';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { getDateStatus, getProgramStatus, getStatusLabel, STATUS_TEXT } from '../../lib/status';
-import type { Category, Program } from '../../lib/supabase';
+import type { Category, Program } from '../../types/models';
 import { slugify } from '../../lib/slug';
 import { getStageLabel, getTktLabel, TKT_LEVELS, type TktInput } from '../../lib/tkt';
 import { ProgramDetailView } from '../programs/ProgramDetailView';

@@ -1,5 +1,5 @@
 import { daysBetween, formatDateId, formatDateIdShort, todayInJakarta, type IsoDate } from './date';
-import type { Program } from './supabase';
+import type { Program } from '../types/models';
 
 export type ProgramStatus = 'open' | 'soon' | 'closed';
 

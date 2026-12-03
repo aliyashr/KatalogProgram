@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dist-server', 'coverage', 'playwright-report', 'test-results', 'server/generated'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended, prettier],
     files: ['**/*.{ts,tsx}'],
@@ -25,8 +25,8 @@ export default tseslint.config(
     },
   },
   {
-    // Script, konfigurasi, dan tes E2E berjalan di Node, bukan di browser.
-    files: ['scripts/**/*.ts', 'e2e/**/*.ts', '*.config.ts'],
+    // Backend, script, konfigurasi, dan tes E2E berjalan di Node, bukan di browser.
+    files: ['server/**/*.ts', 'prisma/**/*.ts', 'scripts/**/*.ts', 'e2e/**/*.ts', '*.config.ts'],
     languageOptions: { globals: globals.node },
     rules: { 'react-hooks/rules-of-hooks': 'off' },
   },

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { assignScopeSlugs, parseSchemes, type Scheme } from '../../lib/schemes';
 import { parseTimeline } from '../../lib/timeline';
 
@@ -28,6 +28,17 @@ const optionalUrl = z
   .string()
   .trim()
   .refine((v) => v === '' || isHttpUrl(v), 'Masukkan URL lengkap yang diawali https://');
+
+/** Path file Panduan hasil unggahan ke server (sama dengan GUIDE_PATH_PATTERN di server). */
+const UPLOADED_GUIDE = /^\/uploads\/guides\/[a-z0-9-]+\/[a-z0-9-]+\.pdf$/;
+
+const optionalGuideUrl = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === '' || isHttpUrl(v) || UPLOADED_GUIDE.test(v),
+    'Unggah PDF atau masukkan URL lengkap yang diawali https://',
+  );
 
 /**
  * Nilai form admin. Semua field disimpan sebagai string/boolean (sesuai input HTML)
@@ -94,7 +105,7 @@ export const programFormSchema = z
         }),
     ),
     apply_url: optionalUrl,
-    guide_url: optionalUrl,
+    guide_url: optionalGuideUrl,
     is_published: z.boolean(),
     sort_order: z.string().regex(/^-?\d+$/, 'Urutan harus bilangan bulat.'),
   })

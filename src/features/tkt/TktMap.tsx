@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
-import type { Program } from '../../lib/supabase';
+import type { Program } from '../../types/models';
 import { stagger } from '../../lib/motion';
 import { ProgramRow } from './ProgramRow';
 import { TktHeader } from './TktHeader';

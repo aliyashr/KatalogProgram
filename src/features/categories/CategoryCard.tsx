@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import type { Category } from '../../lib/supabase';
+import type { Category } from '../../types/models';
 
 interface CategoryCardProps {
   category: Category;
