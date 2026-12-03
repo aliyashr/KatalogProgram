@@ -20,7 +20,9 @@ export function ProgramRow({ program }: ProgramRowProps) {
         {program.title}
       </span>
       {hasTkt(program) && (
-        <span className="mt-1 block text-sm font-bold text-navy-900">{getEntryTargetLabel(program)}</span>
+        <span className="mt-1 block text-sm font-bold text-navy-900">
+          {getEntryTargetLabel(program)}
+        </span>
       )}
       <StatusBadge
         status={getProgramStatus(program)}

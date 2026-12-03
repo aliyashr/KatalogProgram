@@ -7,7 +7,7 @@ import {
   TKT_LEVELS,
   type TktInput,
 } from '../../lib/tkt';
-import { TKT_INACTIVE_CLASS } from './tktStyles';
+import { TKT_TONE_CLASS, getTktTone, tktCellClass } from './tktStyles';
 
 const LEVELS = TKT_LEVELS;
 
@@ -28,7 +28,11 @@ function TktMiniBar({ program, className = '' }: Omit<TktScaleProps, 'size'>) {
       {LEVELS.map((n) => (
         <span
           key={n}
-          className={`h-1.5 rounded-sm ${isInRange(n, program) ? 'bg-navy-900' : 'bg-neutral-200'}`}
+          className={`h-1.5 rounded-sm ${
+            isInRange(n, program)
+              ? TKT_TONE_CLASS[getTktTone(n, program) ?? 'mid']
+              : 'bg-neutral-200'
+          }`}
         />
       ))}
     </span>
@@ -71,9 +75,7 @@ function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>)
           <span
             key={n}
             aria-hidden="true"
-            className={`flex h-10 items-center justify-center rounded-lg text-sm font-semibold sm:h-11 sm:text-base lg:text-lg ${
-              isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS
-            }`}
+            className={`flex h-10 items-center justify-center rounded-lg text-sm font-semibold sm:h-11 sm:text-base lg:text-lg ${tktCellClass(n, program)}`}
           >
             {n}
           </span>
@@ -84,7 +86,7 @@ function TktScaleLarge({ program, className = '' }: Omit<TktScaleProps, 'size'>)
   );
 }
 
-/** Skala 9 sel TKT: navy bila dalam rentang program, abu netral bila tidak. */
+/** Skala 9 sel TKT: entry hijau tua, antara hijau muda, target navy; di luar rentang abu netral. */
 export function TktScale({ program, size = 'sm', className = '' }: TktScaleProps) {
   if (size === 'xs') return <TktMiniBar program={program} className={className} />;
   if (size === 'lg') return <TktScaleLarge program={program} className={className} />;
@@ -102,9 +104,7 @@ export function TktScale({ program, size = 'sm', className = '' }: TktScaleProps
         <span
           key={n}
           aria-hidden="true"
-          className={`flex ${height} items-center justify-center rounded-md font-semibold ${
-            isInRange(n, program) ? 'bg-navy-900 text-white' : TKT_INACTIVE_CLASS
-          }`}
+          className={`flex ${height} items-center justify-center rounded-md font-semibold ${tktCellClass(n, program)}`}
         >
           {n}
         </span>

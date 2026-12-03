@@ -35,6 +35,11 @@ export default {
           range: '#E6ECF5',
           // Sel rentang saat baris tabel disorot.
           'range-hover': '#D3DDEC',
+          // Lingkaran centang di tabel TKT: entry hijau tua lembut (centang putih ≈ 5.3:1),
+          // TKT antara hijau muda lembut dengan centang hijau tua; target tetap navy-900.
+          entry: '#3B7A57',
+          mid: '#CDEBD7',
+          'mid-ink': '#2F6B4A',
         },
         // Galat form/aksi admin (terpisah dari status pendaftaran). Kontras #B91C1C di putih ≈ 6.5:1.
         danger: {

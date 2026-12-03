@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { StatusBadge } from '../../components/ui/StatusBadge';
-import { getProgramStatus, getStatusLabel } from '../../lib/status';
+import { getStatusLabel } from '../../lib/status';
 import type { Program } from '../../types/models';
 import { getTktEndpoints, isInRange, TKT_GROUPS, TKT_LEVELS } from '../../lib/tkt';
 import { stagger } from '../../lib/motion';
 import { TktCheck } from './TktCells';
+import { getTktTone } from './tktStyles';
 
 interface TktTableProps {
   programs: Program[];
@@ -80,11 +80,8 @@ export function TktTable({ programs }: TktTableProps) {
                   {p.title}
                 </Link>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <StatusBadge
-                    status={getProgramStatus(p)}
-                    label={getStatusLabel(p)}
-                    variant="soft"
-                  />
+                  {/* Status cukup teks abu, tanpa chip, agar kolom program tidak ramai. */}
+                  <span className="text-sm text-neutral-500">{getStatusLabel(p)}</span>
                   {/* Petunjuk muncul saat baris disorot; tempatnya selalu ada agar baris tidak bergeser. */}
                   <span
                     aria-hidden="true"
@@ -97,7 +94,8 @@ export function TktTable({ programs }: TktTableProps) {
               {TKT_LEVELS.map((n) => {
                 const inRange = isInRange(n, p);
                 const { entry, target } = getTktEndpoints(n, p);
-                const role = entry && target ? 'entry & target' : entry ? 'entry' : target ? 'target' : '';
+                const role =
+                  entry && target ? 'entry & target' : entry ? 'entry' : target ? 'target' : '';
                 return (
                   <td
                     key={n}
@@ -117,6 +115,7 @@ export function TktTable({ programs }: TktTableProps) {
                       // Ruang label selalu ada pada sel bercentang agar lingkaran sebaris sejajar.
                       <span className="flex flex-col items-center gap-1 pt-3.5">
                         <TktCheck
+                          tone={getTktTone(n, p) ?? 'mid'}
                           className="animate-check"
                           style={{ animationDelay: `${300 + Math.min(i, 8) * 120 + n * 55}ms` }}
                         />
@@ -125,7 +124,9 @@ export function TktTable({ programs }: TktTableProps) {
                           className="min-h-2.5 text-[10px] font-bold uppercase leading-none tracking-wide text-navy-700 lg:text-[11px]"
                         >
                           {entry && <span className="block">Entry</span>}
-                          {target && <span className={`block ${entry ? 'mt-0.5' : ''}`}>Target</span>}
+                          {target && (
+                            <span className={`block ${entry ? 'mt-0.5' : ''}`}>Target</span>
+                          )}
                         </span>
                       </span>
                     )}

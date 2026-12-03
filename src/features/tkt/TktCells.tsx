@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { TKT_TONE_CLASS, type TktTone } from './tktStyles';
 
 export function CheckIcon({ className = '' }: { className?: string }) {
   return (
@@ -17,13 +18,24 @@ export function CheckIcon({ className = '' }: { className?: string }) {
   );
 }
 
-/** Tanda TKT yang termasuk rentang program: lingkaran navy berisi centang. */
-export function TktCheck({ className = '', style }: { className?: string; style?: CSSProperties }) {
+/**
+ * Tanda TKT yang termasuk rentang program: lingkaran berisi centang. Warna menurut peran:
+ * entry hijau tua lembut, TKT antara hijau muda lembut, target navy.
+ */
+export function TktCheck({
+  className = '',
+  style,
+  tone = 'target',
+}: {
+  className?: string;
+  style?: CSSProperties;
+  tone?: TktTone;
+}) {
   return (
     <span
       aria-hidden="true"
       style={style}
-      className={`inline-flex h-7 w-7 items-center justify-center rounded-full bg-navy-900 text-white ${className}`}
+      className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${TKT_TONE_CLASS[tone]} ${className}`}
     >
       <CheckIcon className="h-4 w-4" />
     </span>
